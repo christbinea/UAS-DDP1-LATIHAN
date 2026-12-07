@@ -1,0 +1,6 @@
+{
+  "name": "Roadmap UAS DPP (Python)",
+  "description": "Portal belajar terstruktur untuk UAS Dasar-Dasar Pemrograman (Python) dilengkapi Roadmap, Mindmap, Latihan, dan Bank Soal Uji dari naskah UAS asli.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,2998 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UAS DPP Python</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #FAF9F6;
+      --surface: #FFFFFF;
+      --surface-muted: #F4F2EE;
+      --border: #E5E2DC;
+      --border-strong: #C9C4BC;
+      --ink: #1C1917;
+      --ink-muted: #6B655E;
+      --ink-faint: #9C968E;
+      --done: #2E5E4E;
+      --done-bg: #EEF4F1;
+      --wip: #8A5A19;
+      --wip-bg: #F8F2E7;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    code, pre, .font-mono {
+      font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .code-block {
+      background: #1C1917;
+      color: #EAE7E1;
+      border-radius: 4px;
+      overflow-x: auto;
+    }
+    .kw { color: #E2B887; }
+    .fn { color: #9CC2B4; }
+    .str { color: #B9C99B; }
+    .cm { color: #8A847C; font-style: italic; }
+    .num { color: #D99B78; }
+
+    .hairline { border-color: var(--border); }
+
+    .row-item {
+      transition: background-color 0.12s ease;
+    }
+    .row-item:hover {
+      background-color: var(--surface-muted);
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #D6D2CB; border-radius: 3px; }
+  </style>
+</head>
+<body class="min-h-screen">
+
+  <!-- Minimal Header -->
+  <header class="border-b hairline bg-[#FAF9F6]">
+    <div class="max-w-4xl mx-auto px-5 py-6">
+      <div class="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-4">
+        <div>
+          <h1 class="text-xl font-semibold tracking-tight text-[#1C1917]">Roadmap UAS DPP (Python)</h1>
+          <p class="text-xs text-[#6B655E] mt-1 font-mono">6 fase / 20 topik</p>
+        </div>
+
+        <!-- Simple Underline Navigation -->
+        <nav class="flex items-center gap-5 border-b sm:border-b-0 hairline pb-2 sm:pb-0 text-sm" aria-label="Navigasi tampilan">
+          <button id="tab-roadmap" type="button" class="view-tab pb-1 border-b-2 border-[#1C1917] font-medium text-[#1C1917]">Roadmap</button>
+          <button id="tab-mindmap" type="button" class="view-tab pb-1 border-b-2 border-transparent text-[#6B655E] hover:text-[#1C1917]">Mindmap</button>
+          <button id="tab-quiz" type="button" class="view-tab pb-1 border-b-2 border-transparent text-[#6B655E] hover:text-[#1C1917]">Latihan</button>
+          <button id="tab-resources" type="button" class="view-tab pb-1 border-b-2 border-transparent text-[#6B655E] hover:text-[#1C1917]">Sumber Gratis</button>
+        </nav>
+      </div>
+
+      <!-- Thin Progress Line + Minimal Controls -->
+      <div class="mt-5 pt-4 border-t hairline flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-3 flex-1 max-w-xs">
+          <div class="flex-1 h-1.5 bg-[#E5E2DC] overflow-hidden flex">
+            <div id="bar-mastered" class="h-full bg-[#2E5E4E] transition-all duration-200" style="width: 0%"></div>
+          </div>
+          <span id="progress-label" class="text-xs font-mono text-[#6B655E] whitespace-nowrap">0%</span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <input id="search-input" type="text" placeholder="Cari topik..." class="w-44 sm:w-56 px-2.5 py-1 text-xs bg-white border hairline rounded text-[#1C1917] placeholder-[#9C968E] focus:outline-none focus:border-[#1C1917]" />
+          <button id="btn-reset-open" type="button" class="px-2 py-1 text-xs text-[#6B655E] hover:text-[#1C1917] underline underline-offset-4">Reset</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-4xl mx-auto px-5 py-8">
+
+    <!-- VIEW 1: ROADMAP -->
+    <section id="view-roadmap">
+      <div id="roadmap-container" class="space-y-10"></div>
+      <div id="roadmap-empty" class="hidden py-12 text-center border hairline bg-white rounded">
+        <p class="text-sm text-[#6B655E]">Tidak ada topik yang cocok.</p>
+        <button id="btn-clear-filters" type="button" class="mt-3 px-3 py-1.5 text-xs font-medium bg-[#1C1917] text-[#FAF9F6] rounded hover:bg-[#332E2A]">
+          Reset filter
+        </button>
+      </div>
+    </section>
+
+    <!-- VIEW 2: MINDMAP -->
+    <section id="view-mindmap" class="hidden">
+      <div class="mb-6 flex items-baseline justify-between border-b hairline pb-3">
+        <h2 class="text-sm font-semibold uppercase tracking-wider text-[#6B655E]">Peta Cabang Materi</h2>
+        <span class="text-xs font-mono text-[#9C968E]">Klik topik untuk detail</span>
+      </div>
+      <div id="mindmap-branches" class="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-8"></div>
+    </section>
+
+    <!-- VIEW 3: QUIZ -->
+    <section id="view-quiz" class="hidden max-w-2xl">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b hairline pb-3 mb-6">
+        <div class="flex items-center gap-3">
+          <h2 class="text-sm font-semibold uppercase tracking-wider text-[#6B655E]">Latihan</h2>
+          <select id="quiz-topic-filter" aria-label="Filter topik latihan" class="px-2 py-1 text-xs bg-white border hairline rounded text-[#1C1917] focus:outline-none focus:border-[#1C1917] max-w-[220px]"></select>
+        </div>
+        <div class="flex items-center gap-4 text-xs font-mono">
+          <span id="quiz-score-badge" class="text-[#1C1917] font-medium">Skor 0/80</span>
+          <button id="btn-quiz-shuffle" type="button" class="text-[#6B655E] hover:text-[#1C1917] underline underline-offset-4">Acak</button>
+          <button id="btn-quiz-restart" type="button" class="text-[#6B655E] hover:text-[#1C1917] underline underline-offset-4">Ulangi</button>
+        </div>
+      </div>
+      <div id="quiz-body"></div>
+    </section>
+
+    <!-- VIEW 4: FREE RESOURCES -->
+    <section id="view-resources" class="hidden">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b hairline pb-3 mb-6">
+        <h2 class="text-sm font-semibold uppercase tracking-wider text-[#6B655E]">Situs Belajar &amp; Latihan Gratis</h2>
+        <div id="resource-filters" class="flex flex-wrap items-center gap-3 text-xs">
+          <button type="button" data-res-cat="all" class="res-cat-btn font-medium text-[#1C1917] underline underline-offset-4">Semua</button>
+          <button type="button" data-res-cat="theory-practice" class="res-cat-btn text-[#6B655E] hover:text-[#1C1917]">Teori + Latihan</button>
+          <button type="button" data-res-cat="practice" class="res-cat-btn text-[#6B655E] hover:text-[#1C1917]">Bank Soal</button>
+          <button type="button" data-res-cat="visualizer" class="res-cat-btn text-[#6B655E] hover:text-[#1C1917]">Visualisasi</button>
+        </div>
+      </div>
+      <div id="resources-grid" class="divide-y hairline border-t border-b hairline bg-white"></div>
+    </section>
+
+  </main>
+
+  <!-- Topic Detail Slide-Over Panel -->
+  <div id="drawer-backdrop" class="hidden fixed inset-0 z-40 bg-[#1C1917]/25"></div>
+  <aside id="topic-drawer" class="hidden fixed top-0 right-0 z-50 h-full w-full max-w-lg bg-[#FAF9F6] border-l hairline flex flex-col">
+    <div class="px-6 py-5 border-b hairline bg-white flex items-start justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2 text-[11px] font-mono text-[#6B655E] mb-1">
+          <span id="drawer-phase-badge"></span>
+          <span>/</span>
+          <span id="drawer-board-tag"></span>
+        </div>
+        <h2 id="drawer-title" class="text-lg font-semibold text-[#1C1917] leading-snug"></h2>
+      </div>
+      <button id="btn-drawer-close" type="button" class="text-xs font-mono text-[#6B655E] hover:text-[#1C1917] px-2 py-1 border hairline rounded" aria-label="Tutup panel">
+        Tutup
+      </button>
+    </div>
+
+    <div id="drawer-content" class="flex-1 overflow-y-auto px-6 py-6 space-y-7">
+      <!-- Topic Understanding Progress -->
+      <div>
+        <div class="flex items-baseline justify-between text-[11px] font-mono text-[#6B655E] mb-1.5">
+          <span class="uppercase tracking-wider">Pemahaman Topik</span>
+          <span id="drawer-mastery-text" class="text-[#1C1917] font-medium">0%</span>
+        </div>
+        <div class="w-full h-1.5 bg-[#E5E2DC] overflow-hidden">
+          <div id="drawer-mastery-bar" class="h-full bg-[#2E5E4E] transition-all duration-200" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Description -->
+      <div>
+        <h3 class="text-[11px] font-mono uppercase tracking-wider text-[#6B655E] mb-2">Konsep</h3>
+        <p id="drawer-desc" class="text-sm text-[#1C1917] leading-relaxed"></p>
+      </div>
+
+      <!-- Checklist -->
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="text-[11px] font-mono uppercase tracking-wider text-[#6B655E]">Sub-Materi</h3>
+          <span id="drawer-sub-progress" class="text-xs font-mono text-[#6B655E]"></span>
+        </div>
+        <div id="drawer-checklist" class="divide-y hairline border hairline bg-white rounded"></div>
+        <button id="btn-drawer-practice" type="button" class="mt-2.5 w-full py-2 px-3 rounded border hairline bg-white hover:border-[#1C1917] text-xs font-mono text-[#1C1917] flex items-center justify-between transition">
+          <span id="drawer-practice-label">Latihan topik ini (0/4 benar)</span>
+          <span>&rarr;</span>
+        </button>
+      </div>
+
+      <!-- Exam Tips -->
+      <div class="border-l-2 border-[#1C1917] pl-4 py-0.5">
+        <h3 class="text-[11px] font-mono uppercase tracking-wider text-[#6B655E] mb-2">Catatan &amp; Jebakan UAS</h3>
+        <ul id="drawer-tips" class="space-y-1.5 text-xs sm:text-sm text-[#1C1917] list-disc pl-4 leading-relaxed"></ul>
+      </div>
+
+      <!-- Code -->
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="text-[11px] font-mono uppercase tracking-wider text-[#6B655E]">Contoh Python</h3>
+          <button id="btn-copy-code" type="button" class="text-xs font-mono text-[#6B655E] hover:text-[#1C1917] underline underline-offset-4">Salin</button>
+        </div>
+        <pre class="code-block p-4 text-xs leading-relaxed"><code id="drawer-code"></code></pre>
+      </div>
+
+      <!-- Per-topic Resources -->
+      <div>
+        <h3 class="text-[11px] font-mono uppercase tracking-wider text-[#6B655E] mb-2">Teori &amp; Latihan Gratis</h3>
+        <div id="drawer-resources" class="divide-y hairline border hairline bg-white rounded"></div>
+      </div>
+    </div>
+
+    <div class="px-6 py-3.5 border-t hairline bg-white flex items-center justify-between text-xs font-mono">
+      <button id="btn-prev-topic" type="button" class="text-[#1C1917] hover:underline disabled:opacity-30">&larr; Sebelumnya</button>
+      <button id="btn-next-topic" type="button" class="text-[#1C1917] hover:underline disabled:opacity-30">Berikutnya &rarr;</button>
+    </div>
+  </aside>
+
+  <!-- Reset Modal -->
+  <div id="reset-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1C1917]/30">
+    <div class="bg-white border hairline rounded max-w-xs w-full p-5">
+      <h3 class="text-sm font-semibold text-[#1C1917]">Reset semua progres?</h3>
+      <p class="text-xs text-[#6B655E] mt-1.5 leading-relaxed">Checklist sub-materi dan jawaban latihan akan dikembalikan ke awal.</p>
+      <div class="mt-5 flex items-center justify-end gap-2 text-xs">
+        <button id="btn-reset-cancel" type="button" class="px-3 py-1.5 border hairline rounded text-[#6B655E] hover:text-[#1C1917]">Batal</button>
+        <button id="btn-reset-confirm" type="button" class="px-3 py-1.5 rounded bg-[#1C1917] text-[#FAF9F6] hover:bg-[#332E2A]">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Minimal Toast -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-3.5 py-2 rounded bg-[#1C1917] text-[#FAF9F6] text-xs font-mono"></div>
+
+  <script>
+    const PHASES = [
+      {
+        id: 'phase-1',
+        number: '01',
+        title: 'Kontrol Alur',
+        topics: [
+          {
+            id: 'if-else',
+            title: 'If - Else (Percabangan)',
+            boardLabel: 'If - else',
+            desc: 'Mengatur alur eksekusi program berdasarkan kondisi boolean (True/False). Di UAS, konsep ini sering digabungkan dengan tracing kode, validasi input, dan kondisi bertingkat (nested if).',
+            subtopics: [
+              'Struktur if, elif, dan else beserta urutan evaluasinya',
+              'Operator perbandingan (==, !=, <, <=, >, >=) & logika (and, or, not)',
+              'Short-circuit evaluation & nilai Truthy/Falsy (0, "", [], None)',
+              'Nested if vs rangkaian elif'
+            ],
+            tips: [
+              'Perhatikan bedanya dua blok `if` terpisah dengan `if ... elif`: pada `elif`, cabang bawah tidak dieksekusi jika cabang atas sudah True.',
+              'Prioritas operator: `not` dievaluasi lebih dulu dari `and`, lalu `or`.',
+              'Di Python, `if x:` bernilai False untuk `0`, `""`, `[]`, `{}`, `set()`, dan `None`.'
+            ],
+            code: `nilai = 82
+hadir = True
+
+if nilai >= 85 and hadir:
+    grade = "A"
+elif nilai >= 75 and hadir:
+    grade = "B"
+elif nilai >= 60:
+    grade = "C"
+else:
+    grade = "D"
+
+print(f"Grade akhir: {grade}")  # Grade akhir: B`
+          },
+          {
+            id: 'iterasi',
+            title: 'Iterasi (Perulangan)',
+            boardLabel: 'Iterasi',
+            desc: 'Menjalankan blok kode berulang kali menggunakan `for` (jumlah iterasi terukur atau menelusuri iterable) maupun `while` (berhenti saat kondisi menjadi False).',
+            subtopics: [
+              'for loop dengan range(start, stop, step) dan iterasi langsung elemen',
+              'while loop, variabel kontrol, dan pencegahan infinite loop',
+              'Kontrol alur loop: break, continue, serta else pada loop',
+              'Nested loop (pola, matriks 2D, kombinasi pasangan)'
+            ],
+            tips: [
+              'Batas akhir `range(start, stop)` bersifat eksklusif: `range(1, 5)` menghasilkan `1, 2, 3, 4`.',
+              'Jangan menghapus elemen list sambil melakukan iterasi langsung atas list tersebut.',
+              'Saat tracing nested loop, buat tabel kecil berisi nilai `i`, `j`, dan output per iterasi.'
+            ],
+            code: `matriks = [[1, 2, 3], [4, -1, 6]]
+
+for baris in matriks:
+    for angka in baris:
+        if angka < 0:
+            continue
+        print(angka, end=" ")
+    print()`
+          }
+        ]
+      },
+      {
+        id: 'phase-2',
+        number: '02',
+        title: 'Struktur Data',
+        topics: [
+          {
+            id: 'string',
+            title: 'String & Immutability',
+            boardLabel: "String (a->'abc', b->'fbc')",
+            desc: 'Urutan karakter yang bersifat immutable (tidak bisa diubah langsung per indeks). Contoh di papan tulis (`a -> "abc"`, `b -> "fbc"`) menegaskan bahwa mengubah karakter menghasilkan objek string baru.',
+            subtopics: [
+              'Indexing positif/negatif dan slicing s[start:stop:step]',
+              'Immutability: mengapa s[0] = "f" memicu TypeError',
+              'Method penting: .split(), .join(), .strip(), .replace(), .lower(), .find()',
+              'String formatting dengan f-string dan perbandingan leksikografis'
+            ],
+            tips: [
+              'Jika `a = "abc"`, membuat `b = "f" + a[1:]` menghasilkan objek baru `"fbc"` sementara `a` tetap `"abc"`.',
+              'Method string mengembalikan string baru, bukan mengubah string asli (`s = s.strip()`).',
+              'Slicing tidak melempar IndexError meski batasnya melebihi panjang string.'
+            ],
+            code: `a = "abc"
+# a[0] = "f"  -> TypeError! String bersifat immutable
+b = "f" + a[1:]
+
+print(a)  # 'abc'
+print(b)  # 'fbc'
+
+kata = "  belajar,python,uas  ".strip().split(",")
+print(" - ".join(kata))`
+          },
+          {
+            id: 'list',
+            title: 'List (Mutable Sequence)',
+            boardLabel: 'List',
+            desc: 'Koleksi terurut yang mutable (bisa ditambah, diubah, atau dihapus). Sering muncul dalam soal aliasing referensi dan pemrosesan data bersarang.',
+            subtopics: [
+              'Operasi: .append(), .extend(), .insert(), .pop(), .remove()',
+              'Aliasing (b = a) vs Shallow Copy (b = a[:], a.copy()) vs Deep Copy',
+              'Sorting: list.sort() (in-place, return None) vs sorted(list)',
+              'List comprehension untuk transformasi & filter ringkas'
+            ],
+            tips: [
+              '`x = my_list.append(5)` atau `x = my_list.sort()` membuat `x` bernilai `None`.',
+              'Jika `b = a` pada list, mengubah `b[0] = 99` ikut mengubah `a[0]` karena referensi objeknya sama.',
+              'Bedakan `.append([1, 2])` (1 elemen berupa list) dengan `.extend([1, 2])` (menambah elemen satu per satu).'
+            ],
+            code: `a = [10, 20, 30]
+alias = a
+salinan = a.copy()
+
+alias.append(40)
+print(a)        # [10, 20, 30, 40]
+print(salinan)  # [10, 20, 30]
+
+genap = [x * 2 for x in a if x >= 20]`
+          },
+          {
+            id: 'tuple',
+            title: 'Tuple (Immutable Sequence)',
+            boardLabel: 'Tuple',
+            desc: 'Koleksi terurut seperti list, tetapi bersifat immutable. Cocok untuk data tetap, multiple return value fungsi, serta key pada dictionary.',
+            subtopics: [
+              'Pembuatan tuple, termasuk tuple 1 elemen wajib koma: (5,)',
+              'Tuple packing & unpacking: x, y = (10, 20)',
+              'Immutability tuple vs elemen mutable di dalam tuple',
+              'Penggunaan tuple sebagai key dictionary (hashable)'
+            ],
+            tips: [
+              '`(5)` adalah integer, bukan tuple. Tuple 1 elemen harus ditulis `(5,)`.',
+              'Jika di dalam tuple ada list `t = (1, [2, 3])`, isi list tersebut tetap bisa diubah lewat `t[1].append(4)`.'
+            ],
+            code: `titik = (3, 4)
+x, y = titik
+
+satu_elemen = ("python",)
+print(type(satu_elemen))  # <class 'tuple'>
+
+def min_max(data):
+    return min(data), max(data)`
+          },
+          {
+            id: 'dictionary',
+            title: 'Dictionary (Key-Value Map)',
+            boardLabel: 'Dictionary',
+            desc: 'Struktur data pemetaan pasangan `key: value` dengan pencarian cepat O(1). Key harus unik dan bersifat immutable/hashable.',
+            subtopics: [
+              'Akses aman dengan .get(key, default) vs bracket d[key]',
+              'Menambah, memperbarui, dan menghapus pasangan (.pop(), del)',
+              'Iterasi menggunakan .keys(), .values(), dan .items()',
+              'Pola frekuensi/counting & nested dictionary'
+            ],
+            tips: [
+              'Mengakses `d["tidak_ada"]` memicu `KeyError`, sedangkan `d.get("tidak_ada", 0)` mengembalikan `0`.',
+              'List dan Set tidak bisa dijadikan key dictionary karena mutable.',
+              '`for k in my_dict:` secara default hanya mengiterasi key, bukan value.'
+            ],
+            code: `nilai = {"Ani": 90, "Budi": 82}
+nilai["Citra"] = 95
+
+kata = ["a", "b", "a", "c", "a"]
+hitung = {}
+for k in kata:
+    hitung[k] = hitung.get(k, 0) + 1
+
+for nama, skor in nilai.items():
+    print(f"{nama}: {skor}")`
+          },
+          {
+            id: 'set',
+            title: 'Set (Himpunan Unik)',
+            boardLabel: 'Set',
+            desc: 'Koleksi tak terurut yang otomatis menghilangkan duplikat dan mendukung operasi himpunan matematika secara langsung.',
+            subtopics: [
+              'Pembuatan set kosong wajib set() (bukan {}, karena {} adalah dict)',
+              'Modifikasi: .add(), .remove() vs .discard()',
+              'Operasi: Union (|), Intersection (&), Difference (-), SymDiff (^)',
+              'Menghapus duplikat dari list & pengecekan keanggotaan (in)'
+            ],
+            tips: [
+              '`s = {}` membuat dictionary kosong, bukan set. Gunakan `s = set()`.',
+              'Set tidak mendukung indexing (`s[0]` memicu `TypeError`).',
+              '`.remove(x)` error jika `x` tidak ada; `.discard(x)` aman tanpa error.'
+            ],
+            code: `kelas_a = {"Ani", "Budi", "Citra"}
+kelas_b = {"Budi", "Doni", "Eka"}
+
+print(kelas_a | kelas_b)  # Union
+print(kelas_a & kelas_b)  # Intersection: {'Budi'}
+print(kelas_a - kelas_b)  # Difference: {'Ani', 'Citra'}
+print(kelas_a ^ kelas_b)  # Symmetric difference`
+          }
+        ]
+      },
+      {
+        id: 'phase-3',
+        number: '03',
+        title: 'Function & Rekursif',
+        topics: [
+          {
+            id: 'function',
+            title: 'Function (Fungsi)',
+            boardLabel: 'Function',
+            desc: 'Blok kode modular yang menerima parameter dan mengembalikan nilai (`return`). Di UAS, sering diuji scope variabel dan efek samping terhadap parameter mutable.',
+            subtopics: [
+              'Definisi def, parameter posisional, keyword, dan default argument',
+              'Perbedaan return vs print',
+              'Variable Scope: Local vs Global (LEGB rule)',
+              'Efek samping fungsi pada argumen mutable vs immutable'
+            ],
+            tips: [
+              'Fungsi tanpa `return` otomatis mengembalikan `None`.',
+              'Mengubah isi list di dalam fungsi (`lst.append(1)`) memengaruhi list asli; reassignment (`lst = [1, 2]`) hanya mengubah variabel lokal.',
+              'Hindari default parameter mutable seperti `def f(a=[]):`.'
+            ],
+            code: `def hitung_rata(daftar_nilai, pembulatan=2):
+    if not daftar_nilai:
+        return 0
+    rata = sum(daftar_nilai) / len(daftar_nilai)
+    return round(rata, pembulatan)
+
+print(hitung_rata([80, 85, 92]))  # 85.67`
+          },
+          {
+            id: 'rekursif',
+            title: 'Rekursif (Recursion)',
+            boardLabel: 'Rekursif',
+            desc: 'Fungsi yang memanggil dirinya sendiri untuk memecah masalah menjadi sub-masalah lebih kecil hingga mencapai kondisi berhenti (base case).',
+            subtopics: [
+              'Base Case (kondisi berhenti) & Recursive Case',
+              'Tracing Call Stack (urutan pemanggilan & nilai balik)',
+              'Rekursi pada angka (faktorial, pangkat, Fibonacci, FPB)',
+              'Rekursi pada struktur data (string, nested list)'
+            ],
+            tips: [
+              'Tanpa base case yang tercapai, muncul `RecursionError: maximum recursion depth exceeded`.',
+              'Saat tracing, gambar tumpukan pemanggilan dari atas ke bawah, lalu substitusikan hasil dari bawah ke atas.',
+              'Posisi `print()` sebelum vs sesudah panggilan rekursif membalik urutan output.'
+            ],
+            code: `def jumlah_nested(data):
+    total = 0
+    for item in data:
+        if isinstance(item, list):
+            total += jumlah_nested(item)
+        else:
+            total += item
+    return total
+
+print(jumlah_nested([1, [2, [3, 4]], 5]))  # 15`
+          }
+        ]
+      },
+      {
+        id: 'phase-4',
+        number: '04',
+        title: 'Files & Exception Handling',
+        topics: [
+          {
+            id: 'files-non-binary',
+            title: 'Files: Non-Binary (Text)',
+            boardLabel: "non binary ('w','r','a+')",
+            desc: 'Membaca dan menulis file teks biasa (`.txt`, `.csv`) menggunakan `open()` dengan mode akses yang sesuai.',
+            subtopics: [
+              "Mode dasar: 'r' (baca), 'w' (tulis/timpa), 'a' (tambah)",
+              "Mode baca-tulis: 'r+', 'w+', 'a+' serta posisi pointer (.seek())",
+              'Context manager `with open(...) as f:`',
+              'Metode: .read(), .readline(), .readlines(), .write(), .writelines()'
+            ],
+            tips: [
+              "Mode `'w'` menghapus seluruh isi file lama jika file sudah ada. Gunakan `'a'` atau `'a+'` untuk menambah.",
+              "Pada mode `'a+'`, pointer awal berada di akhir file; panggil `f.seek(0)` sebelum membaca.",
+              'Bersihkan karakter newline `\\n` di akhir baris dengan `.strip()`.'
+            ],
+            code: `with open("catatan.txt", "w", encoding="utf-8") as f:
+    f.write("Baris pertama\\n")
+
+with open("catatan.txt", "a+", encoding="utf-8") as f:
+    f.write("Baris kedua\\n")
+    f.seek(0)
+    for baris in f:
+        print(baris.strip())`
+          },
+          {
+            id: 'files-binary',
+            title: 'Files: Binary Files',
+            boardLabel: "binary files ('wb','rb')",
+            desc: 'Membaca dan menulis data dalam bentuk byte mentah (`bytes`) untuk file non-teks atau serialisasi objek Python dengan modul `pickle`.',
+            subtopics: [
+              "Mode biner: 'rb' (read binary) dan 'wb' (write binary)",
+              'Perbedaan `str` vs `bytes` (b"halo" atau .encode())',
+              'Serialisasi objek Python dengan pickle.dump() & pickle.load()',
+              'Menyalin file biner tanpa encoding teks'
+            ],
+            tips: [
+              "Pada mode `'wb'`, menulis `str` biasa memicu `TypeError`; harus berupa `bytes`.",
+              'Jangan sertakan parameter `encoding=` pada mode biner (`rb`/`wb`).',
+              '`pickle.dump` dan `pickle.load` wajib menggunakan mode biner.'
+            ],
+            code: `import pickle
+
+data_mhs = {"nama": "Raka", "nilai": [88, 92, 95]}
+
+with open("data.bin", "wb") as f:
+    pickle.dump(data_mhs, f)
+
+with open("data.bin", "rb") as f:
+    hasil = pickle.load(f)
+    print(hasil["nama"], hasil["nilai"])`
+          },
+          {
+            id: 'exception-handling',
+            title: 'Exception Handling',
+            boardLabel: 'Exception Handling',
+            desc: 'Menangkap dan menangani error saat runtime agar program tidak langsung crash.',
+            subtopics: [
+              'Struktur lengkap: try, except, else, dan finally',
+              'Exception umum: ValueError, ZeroDivisionError, FileNotFoundError, TypeError, IndexError, KeyError',
+              'Urutan multiple except dari spesifik ke umum (Exception)',
+              'Melempar exception manual dengan `raise`'
+            ],
+            tips: [
+              'Blok `else` hanya berjalan jika `try` tidak memicu error sama sekali.',
+              'Blok `finally` selalu dieksekusi, baik terjadi error, tidak ada error, maupun ada `return`.',
+              'Letakkan `except Exception:` di urutan paling bawah.'
+            ],
+            code: `def bagi_aman(a, b):
+    try:
+        hasil = float(a) / float(b)
+    except ValueError:
+        print("Input harus angka")
+    except ZeroDivisionError:
+        print("Pembagi tidak boleh nol")
+    else:
+        return hasil
+    finally:
+        print("Selesai")`
+          }
+        ]
+      },
+      {
+        id: 'phase-5',
+        number: '05',
+        title: 'Object-Oriented Programming (OOP)',
+        topics: [
+          {
+            id: 'oop-class-subclass',
+            title: 'Class, Subclass & Inheritance',
+            boardLabel: 'class, subclass',
+            desc: 'Membuat blueprint objek (`class`) dan menurunkan sifat/perilakunya ke kelas turunan (`subclass`).',
+            subtopics: [
+              'Definisi class, pembuatan instance, dan parameter self',
+              'Inheritance: class SubClass(SuperClass) dan super()',
+              'Pengecekan relasi dengan isinstance() & issubclass()',
+              'Polimorfisme antar subclass'
+            ],
+            tips: [
+              'Panggil `super().__init__(...)` di konstruktor subclass agar atribut superclass ikut terinisialisasi.',
+              'Setiap method instance wajib memiliki `self` sebagai parameter pertama.',
+              '`isinstance(obj_sub, SuperClass)` bernilai `True`.'
+            ],
+            code: `class Hewan:
+    def __init__(self, nama):
+        self.nama = nama
+
+    def suara(self):
+        return "..."
+
+class Kucing(Hewan):
+    def __init__(self, nama, warna):
+        super().__init__(nama)
+        self.warna = warna`
+          },
+          {
+            id: 'oop-overriding',
+            title: 'Overriding Method & __str__',
+            boardLabel: 'overriding: __str__, redefine',
+            desc: 'Mendefinisikan ulang method yang diwarisi dari superclass pada subclass, termasuk `__str__` untuk representasi teks saat `print()`.',
+            subtopics: [
+              'Redefine method superclass pada subclass',
+              'Memperluas method induk lewat super().nama_method()',
+              'Override __str__(self) untuk output print(obj)',
+              'Perbedaan __str__ vs __repr__'
+            ],
+            tips: [
+              '`__str__(self)` wajib mengembalikan string (`return "..."`), bukan melakukan `print()`.',
+              'Python menjalankan versi subclass jika method didefinisikan ulang pada subclass.'
+            ],
+            code: `class Kucing(Hewan):
+    def suara(self):
+        return "Meong!"
+
+    def __str__(self):
+        return f"Kucing bernama {self.nama}"
+
+k = Kucing("Mochi")
+print(k)`
+          },
+          {
+            id: 'oop-constructor',
+            title: 'Constructor (__init__)',
+            boardLabel: 'constructor',
+            desc: 'Method khusus `__init__(self, ...)` yang otomatis berjalan saat objek dibuat untuk inisialisasi atribut awal.',
+            subtopics: [
+              'Sintaks __init__ (dua underscore di kiri dan kanan)',
+              'Parameter wajib vs default parameter',
+              'Validasi data awal di dalam constructor',
+              'Inisialisasi atribut mutable unik per objek'
+            ],
+            tips: [
+              'Pastikan dua underscore (`__init__`), bukan satu (`_init_`).',
+              '`__init__` tidak boleh mengembalikan nilai selain `None`.',
+              'Inisialisasi list kosong milik tiap objek harus di dalam `__init__` (`self.items = []`).'
+            ],
+            code: `class Rekening:
+    def __init__(self, pemilik, saldo_awal=0):
+        if saldo_awal < 0:
+            raise ValueError("Saldo tidak boleh negatif")
+        self.pemilik = pemilik
+        self.saldo = saldo_awal
+        self.riwayat = []`
+          },
+          {
+            id: 'oop-attributes',
+            title: 'Instance Attribute vs Class Attribute',
+            boardLabel: 'instance att, class att',
+            desc: 'Membedakan atribut milik masing-masing objek (`instance attribute`) dengan atribut bersama milik kelas (`class attribute`).',
+            subtopics: [
+              'Instance attribute didefinisikan lewat self.nama di __init__',
+              'Class attribute didefinisikan langsung di body class',
+              'Aturan pencarian atribut & shadowing',
+              'Mengubah class attribute via ClassName.attr vs self.attr'
+            ],
+            tips: [
+              '`obj.class_attr = baru` tidak mengubah class attribute, melainkan membuat instance attribute baru pada `obj` (shadowing).',
+              'Untuk mengubah class attribute secara global, akses lewat nama kelasnya: `Mahasiswa.jumlah += 1`.'
+            ],
+            code: `class Mahasiswa:
+    jumlah_mhs = 0
+
+    def __init__(self, nama):
+        self.nama = nama
+        Mahasiswa.jumlah_mhs += 1
+
+m1 = Mahasiswa("Dina")
+m2 = Mahasiswa("Rafi")
+print(Mahasiswa.jumlah_mhs)  # 2`
+          },
+          {
+            id: 'oop-encapsulation',
+            title: 'Private & Public Attribute',
+            boardLabel: 'private, public att',
+            desc: 'Mengontrol aksesibilitas atribut (enkapsulasi) menggunakan konvensi penamaan underscore di Python.',
+            subtopics: [
+              'Public attribute (self.nama)',
+              'Protected convention (self._nama)',
+              'Private attribute (self.__nama) & name mangling',
+              'Akses melalui Getter & Setter'
+            ],
+            tips: [
+              'Mengakses `obj.__saldo` dari luar class memicu `AttributeError` karena name mangling (`_NamaClass__saldo`).',
+              'Gunakan getter/setter atau `@property` untuk validasi data private.'
+            ],
+            code: `class Dompet:
+    def __init__(self, pemilik, saldo):
+        self.pemilik = pemilik
+        self.__saldo = saldo
+
+    def get_saldo(self):
+        return self.__saldo
+
+    def setor(self, jumlah):
+        if jumlah > 0:
+            self.__saldo += jumlah`
+          },
+          {
+            id: 'oop-operator-overloading',
+            title: 'Operator Overloading',
+            boardLabel: '__add__, __sub__, dll',
+            desc: 'Memberikan perilaku khusus pada operator bawaan Python (`+`, `-`, `*`, `==`, `<`) untuk objek buatan sendiri.',
+            subtopics: [
+              'Aritmetika: __add__ (+), __sub__ (-), __mul__ (*), __truediv__ (/)',
+              'Perbandingan: __eq__ (==), __lt__ (<), __le__ (<=), __gt__ (>)',
+              'Special method lain: __len__, __contains__',
+              'Mengembalikan objek baru tanpa merusak operand asli'
+            ],
+            tips: [
+              '`__add__(self, other)` sebaiknya me-return objek baru agar `v1 + v2` tidak mengubah nilai `v1`.',
+              'Gunakan `isinstance` jika `other` bisa bertipe angka atau objek class lain.'
+            ],
+            code: `class Vektor:
+    def __init__(self, x, y):
+        self.x = x
+        self.y = y
+
+    def __add__(self, other):
+        return Vektor(self.x + other.x, self.y + other.y)
+
+    def __sub__(self, other):
+        return Vektor(self.x - other.x, self.y - other.y)
+
+    def __str__(self):
+        return f"({self.x}, {self.y})"`
+          }
+        ]
+      },
+      {
+        id: 'phase-6',
+        number: '06',
+        title: 'GUI (Tkinter)',
+        topics: [
+          {
+            id: 'gui-widgets',
+            title: 'Widget: Label, Entry, Button',
+            boardLabel: 'Entry, Label, Button',
+            desc: 'Komponen utama Tkinter untuk menampilkan teks (`Label`), menerima input (`Entry`), dan tombol aksi (`Button`).',
+            subtopics: [
+              'Jendela utama root = tk.Tk() dan root.mainloop()',
+              'Label dan pembaruan teks via .config(text=...)',
+              'Entry: .get() dan .delete(0, tk.END)',
+              'Tata letak dengan .pack() atau .grid(row=..., column=...)'
+            ],
+            tips: [
+              'Jangan mencampur `.pack()` dan `.grid()` di dalam satu container yang sama.',
+              'Pisahkan pembuatan widget dan `.pack()` di dua baris: `entry = tk.Entry(root).pack()` menghasilkan `None`.'
+            ],
+            code: `import tkinter as tk
+
+root = tk.Tk()
+root.title("Aplikasi Sapa")
+
+lbl_info = tk.Label(root, text="Masukkan namamu:")
+lbl_info.pack(pady=4)
+
+entry_nama = tk.Entry(root)
+entry_nama.pack(pady=4)
+
+lbl_hasil = tk.Label(root, text="")
+lbl_hasil.pack(pady=4)`
+          },
+          {
+            id: 'gui-event-driven',
+            title: 'Event-Driven Programming (command)',
+            boardLabel: 'event driven -> command',
+            desc: 'Paradigma di mana eksekusi program dipicu oleh aksi pengguna. Pada `Button`, fungsi callback dihubungkan melalui parameter `command`.',
+            subtopics: [
+              'Event loop (mainloop()) menunggu interaksi pengguna',
+              'Menghubungkan callback: command=nama_fungsi (tanpa kurung)',
+              'Mengirim argumen dengan lambda: fungsi(arg)',
+              'Integrasi OOP + Tkinter'
+            ],
+            tips: [
+              'Jangan tulis `command=sapa()` dengan tanda kurung karena fungsi langsung berjalan saat tombol dibuat, bukan saat diklik.',
+              'Bungkus dengan `lambda` jika callback membutuhkan argumen.',
+              'Hasil `entry.get()` selalu bertipe `str`; konversi dengan `int()`/`float()` jika perlu dihitung.'
+            ],
+            code: `def sapa():
+    nama = entry_nama.get().strip()
+    lbl_hasil.config(text=f"Halo, {nama}!" if nama else "Isi nama dulu.")
+
+btn = tk.Button(root, text="Sapa", command=sapa)
+btn.pack(pady=6)
+
+root.mainloop()`
+          }
+        ]
+      }
+    ];
+
+    const QUIZ_QUESTIONS = [
+  {
+    "topicId": "if-else",
+    "topic": "If - Else",
+    "subtopic": "Struktur if, elif, else",
+    "question": "Apa output dari kode berikut?\n\nx = 15\nif x > 10:\n    print('A')\nelif x > 5:\n    print('B')\nelse:\n    print('C')",
+    "options": [
+      "A",
+      "A dan B",
+      "B",
+      "A, B, dan C"
+    ],
+    "answer": 0,
+    "explanation": "Karena kondisi `x > 10` sudah True, cabang `elif` dan `else` tidak dievaluasi lagi. Output hanya `A`."
+  },
+  {
+    "topicId": "if-else",
+    "topic": "If - Else",
+    "subtopic": "Operator perbandingan & logika",
+    "question": "Apa hasil evaluasi ekspresi Python berikut?\n\nTrue or False and False",
+    "options": [
+      "True",
+      "False",
+      "None",
+      "SyntaxError"
+    ],
+    "answer": 0,
+    "explanation": "Prioritas `and` lebih tinggi daripada `or`, sehingga dibaca `True or (False and False)` -> `True or False` -> `True`."
+  },
+  {
+    "topicId": "if-else",
+    "topic": "If - Else",
+    "subtopic": "Short-circuit & Truthy/Falsy",
+    "question": "Manakah nilai berikut yang dianggap Truthy (bernilai benar di dalam `if x:`)?",
+    "options": [
+      "0",
+      "\"\"",
+      "[0]",
+      "None"
+    ],
+    "answer": 2,
+    "explanation": "List `[0]` tidak kosong (panjangnya 1), sehingga bernilai Truthy. Sedangkan `0`, `\"\"`, `[]`, dan `None` semuanya Falsy."
+  },
+  {
+    "topicId": "if-else",
+    "topic": "If - Else",
+    "subtopic": "Nested if vs elif",
+    "question": "Apa output dari kode berikut?\n\na, b = 4, 8\nif a > 2:\n    if b < 5:\n        print('X')\n    else:\n        print('Y')\nelse:\n    print('Z')",
+    "options": [
+      "X",
+      "Y",
+      "Z",
+      "Tidak ada output"
+    ],
+    "answer": 1,
+    "explanation": "`a > 2` bernilai True, masuk ke `if` dalam. Karena `b < 5` False, cabang `else` dalam mencetak `Y`."
+  },
+  {
+    "topicId": "iterasi",
+    "topic": "Iterasi",
+    "subtopic": "for loop & range()",
+    "question": "Angka apa saja yang dihasilkan oleh `list(range(2, 10, 3))`?",
+    "options": [
+      "[2, 5, 8]",
+      "[2, 5, 8, 10]",
+      "[2, 3, 4, 5, 6, 7, 8, 9]",
+      "[3, 6, 9]"
+    ],
+    "answer": 0,
+    "explanation": "Mulai dari 2, naik +3 setiap langkah, dan berhenti sebelum 10: `2, 5, 8`."
+  },
+  {
+    "topicId": "iterasi",
+    "topic": "Iterasi",
+    "subtopic": "while loop & kondisi berhenti",
+    "question": "Berapa kali kata `Halo` dicetak?\n\ni = 1\nwhile i <= 4:\n    print('Halo')\n    i += 2",
+    "options": [
+      "1 kali",
+      "2 kali",
+      "3 kali",
+      "4 kali"
+    ],
+    "answer": 1,
+    "explanation": "Iterasi terjadi saat `i = 1` dan `i = 3`. Setelah itu `i` menjadi 5 sehingga kondisi `i <= 4` False. Total 2 kali."
+  },
+  {
+    "topicId": "iterasi",
+    "topic": "Iterasi",
+    "subtopic": "break, continue & loop-else",
+    "question": "Apa output dari kode berikut?\n\nfor i in range(4):\n    if i == 2:\n        continue\n    print(i, end=' ')",
+    "options": [
+      "0 1",
+      "0 1 3",
+      "0 1 2 3",
+      "0 2 3"
+    ],
+    "answer": 1,
+    "explanation": "`continue` melewatkan sisa iterasi saat `i == 2` lalu lanjut ke `i == 3`, sehingga outputnya `0 1 3`."
+  },
+  {
+    "topicId": "iterasi",
+    "topic": "Iterasi",
+    "subtopic": "Nested loop",
+    "question": "Berapa nilai akhir `total`?\n\ntotal = 0\nfor i in range(3):\n    for j in range(2):\n        total += 1",
+    "options": [
+      "3",
+      "5",
+      "6",
+      "9"
+    ],
+    "answer": 2,
+    "explanation": "Loop luar berjalan 3 kali dan setiap kalinya loop dalam berjalan 2 kali: `3 * 2 = 6`."
+  },
+  {
+    "topicId": "string",
+    "topic": "String",
+    "subtopic": "Indexing & slicing",
+    "question": "Apa hasil dari `'PYTHON'[1:5:2]`?",
+    "options": [
+      "'YH'",
+      "'YTO'",
+      "'PT'",
+      "'YO'"
+    ],
+    "answer": 0,
+    "explanation": "Indeks 1 adalah `'Y'`, loncat +2 ke indeks 3 yaitu `'H'`, indeks 5 di luar batas stop. Hasil: `'YH'`."
+  },
+  {
+    "topicId": "string",
+    "topic": "String",
+    "subtopic": "String immutability",
+    "question": "Apa yang terjadi saat menjalankan kode berikut?\n\na = 'abc'\na[0] = 'f'",
+    "options": [
+      "a menjadi 'fbc'",
+      "Muncul TypeError",
+      "Muncul IndexError",
+      "a tetap 'abc' tanpa error"
+    ],
+    "answer": 1,
+    "explanation": "String bersifat immutable sehingga item assignment `a[0] = 'f'` memicu `TypeError`. Untuk membuat `'fbc'`, gunakan `b = 'f' + a[1:]`."
+  },
+  {
+    "topicId": "string",
+    "topic": "String",
+    "subtopic": "String methods (.split, .join, .strip)",
+    "question": "Apa hasil dari `'-'.join('a b c'.split())`?",
+    "options": [
+      "'a-b-c'",
+      "'a - b - c'",
+      "['a', 'b', 'c']",
+      "'abc'"
+    ],
+    "answer": 0,
+    "explanation": "`.split()` memecah menjadi `['a', 'b', 'c']`, lalu `'-'.join(...)` menggabungkannya dengan pemisah `'-'` menjadi `'a-b-c'`."
+  },
+  {
+    "topicId": "string",
+    "topic": "String",
+    "subtopic": "Formatting & perbandingan string",
+    "question": "Apa nilai dari `'apel' < 'pisang'` di Python?",
+    "options": [
+      "True",
+      "False",
+      "TypeError",
+      "None"
+    ],
+    "answer": 0,
+    "explanation": "Perbandingan string dilakukan secara leksikografis (urutan kode Unicode/alfabet): `'a' < 'p'` bernilai `True`."
+  },
+  {
+    "topicId": "list",
+    "topic": "List",
+    "subtopic": "append vs extend",
+    "question": "Apa isi `x` setelah kode berikut?\n\nx = [1, 2]\nx.append([3, 4])",
+    "options": [
+      "[1, 2, 3, 4]",
+      "[1, 2, [3, 4]]",
+      "[[1, 2], [3, 4]]",
+      "TypeError"
+    ],
+    "answer": 1,
+    "explanation": "`.append([3, 4])` menambahkan satu elemen berupa list `[3, 4]`. Gunakan `.extend([3, 4])` agar hasilnya `[1, 2, 3, 4]`."
+  },
+  {
+    "topicId": "list",
+    "topic": "List",
+    "subtopic": "Aliasing vs Copy",
+    "question": "Apa output dari kode berikut?\n\na = [1, 2, 3]\nb = a\nb[0] = 99\nprint(a[0])",
+    "options": [
+      "1",
+      "99",
+      "0",
+      "Error"
+    ],
+    "answer": 1,
+    "explanation": "`b = a` membuat alias yang menunjuk ke objek list yang sama di memori, sehingga perubahan `b[0]` ikut mengubah `a[0]`."
+  },
+  {
+    "topicId": "list",
+    "topic": "List",
+    "subtopic": "list.sort() vs sorted()",
+    "question": "Apa nilai `y` setelah menjalankan:\n\nx = [3, 1, 2]\ny = x.sort()",
+    "options": [
+      "[1, 2, 3]",
+      "[3, 1, 2]",
+      "None",
+      "True"
+    ],
+    "answer": 2,
+    "explanation": "`x.sort()` mengurutkan `x` secara in-place dan selalu mengembalikan `None`."
+  },
+  {
+    "topicId": "list",
+    "topic": "List",
+    "subtopic": "List comprehension",
+    "question": "Apa hasil dari `[n * 2 for n in range(4) if n % 2 == 1]`?",
+    "options": [
+      "[0, 2, 4, 6]",
+      "[2, 6]",
+      "[1, 3]",
+      "[0, 4]"
+    ],
+    "answer": 1,
+    "explanation": "Dari `0, 1, 2, 3`, yang ganjil adalah `1` dan `3`. Dikalikan 2 menjadi `[2, 6]`."
+  },
+  {
+    "topicId": "tuple",
+    "topic": "Tuple",
+    "subtopic": "Tuple 1 elemen",
+    "question": "Manakah yang bertipe `tuple`?",
+    "options": [
+      "(5)",
+      "(5,)",
+      "[5]",
+      "{5}"
+    ],
+    "answer": 1,
+    "explanation": "Tuple dengan satu elemen wajib memiliki koma di akhir: `(5,)`. Tanpa koma, `(5)` hanya integer biasa."
+  },
+  {
+    "topicId": "tuple",
+    "topic": "Tuple",
+    "subtopic": "Packing & unpacking",
+    "question": "Apa nilai `b` setelah kode berikut?\n\na, b, c = (10, 20, 30)",
+    "options": [
+      "10",
+      "20",
+      "30",
+      "(10, 20, 30)"
+    ],
+    "answer": 1,
+    "explanation": "Tuple unpacking memetakan elemen sesuai posisi: `a=10`, `b=20`, `c=30`."
+  },
+  {
+    "topicId": "tuple",
+    "topic": "Tuple",
+    "subtopic": "Elemen mutable di dalam tuple",
+    "question": "Apa hasil kode berikut?\n\nt = (1, [2, 3])\nt[1].append(4)\nprint(t)",
+    "options": [
+      "TypeError",
+      "(1, [2, 3, 4])",
+      "(1, [2, 3])",
+      "(1, 2, 3, 4)"
+    ],
+    "answer": 1,
+    "explanation": "Referensi elemen tuple tidak berubah, tetapi objek list di `t[1]` bersifat mutable sehingga `.append(4)` berhasil."
+  },
+  {
+    "topicId": "tuple",
+    "topic": "Tuple",
+    "subtopic": "Tuple sebagai key dictionary",
+    "question": "Mengapa `(1, 2)` bisa dijadikan key pada dictionary sedangkan `[1, 2]` tidak?",
+    "options": [
+      "Tuple lebih cepat diakses daripada list",
+      "Tuple bersifat immutable (hashable), sedangkan list mutable (unhashable)",
+      "List hanya boleh berisi string",
+      "Dictionary hanya menerima angka"
+    ],
+    "answer": 1,
+    "explanation": "Key dictionary harus hashable (immutable). Tuple yang berisi elemen immutable memenuhi syarat tersebut."
+  },
+  {
+    "topicId": "dictionary",
+    "topic": "Dictionary",
+    "subtopic": ".get() vs bracket d[key]",
+    "question": "Apa hasil dari `{'a': 1}.get('b', 0)`?",
+    "options": [
+      "KeyError",
+      "None",
+      "0",
+      "'b'"
+    ],
+    "answer": 2,
+    "explanation": "Method `.get(key, default)` mengembalikan nilai default (`0`) jika key tidak ditemukan, tanpa memicu `KeyError`."
+  },
+  {
+    "topicId": "dictionary",
+    "topic": "Dictionary",
+    "subtopic": "Tambah, ubah & hapus key",
+    "question": "Apa isi `d` setelah kode berikut?\n\nd = {'a': 1, 'b': 2}\nd['a'] = 5\nd.pop('b')",
+    "options": [
+      "{'a': 5}",
+      "{'a': 1, 'b': 2}",
+      "{'a': 5, 'b': None}",
+      "KeyError"
+    ],
+    "answer": 0,
+    "explanation": "`d['a'] = 5` memperbarui nilai `'a'`, lalu `d.pop('b')` menghapus pasangan `'b': 2`."
+  },
+  {
+    "topicId": "dictionary",
+    "topic": "Dictionary",
+    "subtopic": "Iterasi .keys(), .values(), .items()",
+    "question": "Pada loop `for x in {'ani': 90, 'budi': 80}:`, nilai apa yang diterima variabel `x`?",
+    "options": [
+      "('ani', 90) lalu ('budi', 80)",
+      "90 lalu 80",
+      "'ani' lalu 'budi'",
+      "0 lalu 1"
+    ],
+    "answer": 2,
+    "explanation": "Iterasi langsung pada dictionary selalu menghasilkan key-nya. Gunakan `.items()` untuk pasangan `(key, value)`."
+  },
+  {
+    "topicId": "dictionary",
+    "topic": "Dictionary",
+    "subtopic": "Pola counting / frekuensi",
+    "question": "Apa nilai `c` setelah kode berikut?\n\nc = {}\nfor ch in 'aba':\n    c[ch] = c.get(ch, 0) + 1",
+    "options": [
+      "{'a': 2, 'b': 1}",
+      "{'a': 1, 'b': 1}",
+      "{'aba': 3}",
+      "KeyError"
+    ],
+    "answer": 0,
+    "explanation": "Karakter `'a'` muncul 2 kali dan `'b'` muncul 1 kali, sehingga `c` menjadi `{'a': 2, 'b': 1}`."
+  },
+  {
+    "topicId": "set",
+    "topic": "Set",
+    "subtopic": "Membuat set kosong",
+    "question": "Manakah cara yang benar untuk membuat set kosong di Python?",
+    "options": [
+      "s = {}",
+      "s = set()",
+      "s = []",
+      "s = ()"
+    ],
+    "answer": 1,
+    "explanation": "`{}` menghasilkan dictionary kosong. Set kosong wajib dibuat dengan `set()`."
+  },
+  {
+    "topicId": "set",
+    "topic": "Set",
+    "subtopic": ".remove() vs .discard()",
+    "question": "Apa perbedaan `s.remove(9)` dan `s.discard(9)` jika `9` tidak ada di dalam set `s`?",
+    "options": [
+      "Keduanya memicu KeyError",
+      "remove() memicu KeyError, discard() tidak error",
+      "discard() memicu KeyError, remove() tidak error",
+      "Keduanya menghapus elemen acak"
+    ],
+    "answer": 1,
+    "explanation": "`.remove()` melempar `KeyError` bila elemen tidak ditemukan, sedangkan `.discard()` tetap berjalan aman tanpa error."
+  },
+  {
+    "topicId": "set",
+    "topic": "Set",
+    "subtopic": "Operasi himpunan (|, &, -, ^)",
+    "question": "Apa hasil dari `{1, 2, 3} & {2, 3, 4}`?",
+    "options": [
+      "{1, 2, 3, 4}",
+      "{2, 3}",
+      "{1}",
+      "{1, 4}"
+    ],
+    "answer": 1,
+    "explanation": "Operator `&` adalah intersection (irisan), mengambil elemen yang ada di kedua set: `{2, 3}`."
+  },
+  {
+    "topicId": "set",
+    "topic": "Set",
+    "subtopic": "Unik & tanpa indexing",
+    "question": "Apa nilai `len(set([1, 2, 2, 3, 3, 3]))`?",
+    "options": [
+      "6",
+      "3",
+      "4",
+      "TypeError"
+    ],
+    "answer": 1,
+    "explanation": "Set otomatis membuang duplikat sehingga hanya berisi `{1, 2, 3}` dengan panjang 3."
+  },
+  {
+    "topicId": "function",
+    "topic": "Function",
+    "subtopic": "Parameter & default argument",
+    "question": "Apa output dari kode berikut?\n\ndef pangkat(x, n=2):\n    return x ** n\nprint(pangkat(3))",
+    "options": [
+      "3",
+      "6",
+      "9",
+      "TypeError"
+    ],
+    "answer": 2,
+    "explanation": "Karena argumen kedua tidak diberikan, `n` memakai nilai default `2`, sehingga `3 ** 2 = 9`."
+  },
+  {
+    "topicId": "function",
+    "topic": "Function",
+    "subtopic": "return vs print",
+    "question": "Apa nilai variabel `hasil`?\n\ndef sapa():\n    print('Hai')\nhasil = sapa()",
+    "options": [
+      "'Hai'",
+      "None",
+      "True",
+      "Error"
+    ],
+    "answer": 1,
+    "explanation": "Fungsi tanpa `return` selalu mengembalikan `None`. `print('Hai')` hanya mencetak ke layar."
+  },
+  {
+    "topicId": "function",
+    "topic": "Function",
+    "subtopic": "Local vs Global scope",
+    "question": "Apa output dari kode berikut?\n\nx = 10\ndef ubah():\n    x = 5\nubah()\nprint(x)",
+    "options": [
+      "5",
+      "10",
+      "15",
+      "UnboundLocalError"
+    ],
+    "answer": 1,
+    "explanation": "`x = 5` di dalam `ubah()` membuat variabel lokal baru tanpa mengubah variabel global `x` yang tetap 10."
+  },
+  {
+    "topicId": "function",
+    "topic": "Function",
+    "subtopic": "Argumen mutable di fungsi",
+    "question": "Apa output kode berikut?\n\ndef tambah(lst):\n    lst.append(4)\ndata = [1, 2, 3]\ntambah(data)\nprint(data)",
+    "options": [
+      "[1, 2, 3]",
+      "[1, 2, 3, 4]",
+      "[4]",
+      "None"
+    ],
+    "answer": 1,
+    "explanation": "List bersifat mutable dan diteruskan berdasarkan referensi objek, sehingga `.append(4)` memodifikasi `data` di luar fungsi."
+  },
+  {
+    "topicId": "rekursif",
+    "topic": "Rekursif",
+    "subtopic": "Base case & RecursionError",
+    "question": "Apa yang terjadi jika sebuah fungsi rekursif tidak pernah mencapai base case?",
+    "options": [
+      "Mengembalikan 0",
+      "Memicu RecursionError",
+      "Berhenti otomatis setelah 10 kali",
+      "Memicu SyntaxError"
+    ],
+    "answer": 1,
+    "explanation": "Tumpukan pemanggilan (call stack) melebihi batas maksimum Python dan melempar `RecursionError`."
+  },
+  {
+    "topicId": "rekursif",
+    "topic": "Rekursif",
+    "subtopic": "Tracing call stack & urutan print",
+    "question": "Apa output dari `f(3)`?\n\ndef f(n):\n    if n == 0: return\n    f(n - 1)\n    print(n, end=' ')",
+    "options": [
+      "3 2 1",
+      "1 2 3",
+      "0 1 2 3",
+      "3 2 1 0"
+    ],
+    "answer": 1,
+    "explanation": "Karena `print(n)` ada sesudah panggilan rekursif `f(n-1)`, pencetakan terjadi saat call stack kembali: `1 2 3`."
+  },
+  {
+    "topicId": "rekursif",
+    "topic": "Rekursif",
+    "subtopic": "Rekursi numerik",
+    "question": "Apa hasil dari `hitung(4)`?\n\ndef hitung(n):\n    if n <= 1: return 1\n    return n * hitung(n - 1)",
+    "options": [
+      "4",
+      "10",
+      "24",
+      "16"
+    ],
+    "answer": 2,
+    "explanation": "Ini adalah fungsi faktorial: `4 * 3 * 2 * 1 = 24`."
+  },
+  {
+    "topicId": "rekursif",
+    "topic": "Rekursif",
+    "subtopic": "Rekursi pada string/list",
+    "question": "Apa hasil dari `balik('abc')`?\n\ndef balik(s):\n    if len(s) <= 1: return s\n    return balik(s[1:]) + s[0]",
+    "options": [
+      "'abc'",
+      "'cba'",
+      "'bca'",
+      "'a'"
+    ],
+    "answer": 1,
+    "explanation": "`balik('abc')` -> `balik('bc') + 'a'` -> `balik('c') + 'b' + 'a'` -> `'cba'`."
+  },
+  {
+    "topicId": "files-non-binary",
+    "topic": "Files (Text)",
+    "subtopic": "Mode 'r', 'w', 'a'",
+    "question": "Mode file manakah yang menghapus isi file lama jika file sudah ada, lalu menulis ulang dari awal?",
+    "options": [
+      "'r'",
+      "'a'",
+      "'w'",
+      "'a+'"
+    ],
+    "answer": 2,
+    "explanation": "Mode `'w'` (write) menimpa dan mengosongkan isi file lama jika file sudah ada."
+  },
+  {
+    "topicId": "files-non-binary",
+    "topic": "Files (Text)",
+    "subtopic": "Mode 'a+' & pointer .seek()",
+    "question": "Setelah menulis di mode `'a+'`, mengapa `f.read()` sering mengembalikan string kosong `''`?",
+    "options": [
+      "Mode 'a+' tidak bisa membaca file",
+      "Pointer file masih berada di akhir file, perlu `f.seek(0)` dulu",
+      "File harus dibuka ulang dengan mode 'w'",
+      "f.read() hanya untuk file biner"
+    ],
+    "answer": 1,
+    "explanation": "Pada mode `'a+'`, pointer berada di akhir file setelah menulis. Panggil `f.seek(0)` untuk memindahkan pointer ke awal sebelum membaca."
+  },
+  {
+    "topicId": "files-non-binary",
+    "topic": "Files (Text)",
+    "subtopic": "Context manager with open()",
+    "question": "Apa keuntungan utama membuka file dengan `with open('data.txt', 'r') as f:`?",
+    "options": [
+      "File otomatis ditutup setelah keluar dari blok `with`, walau terjadi error",
+      "File otomatis terenkripsi",
+      "File tidak bisa memicu FileNotFoundError",
+      "Membaca file 10x lebih cepat"
+    ],
+    "answer": 0,
+    "explanation": "Context manager `with` menjamin `f.close()` dipanggil otomatis ketika keluar dari blok."
+  },
+  {
+    "topicId": "files-non-binary",
+    "topic": "Files (Text)",
+    "subtopic": ".read() vs .readlines()",
+    "question": "Apa tipe data yang dikembalikan oleh `f.readlines()`?",
+    "options": [
+      "str",
+      "list of str (tiap elemen satu baris)",
+      "tuple",
+      "dict"
+    ],
+    "answer": 1,
+    "explanation": "`.readlines()` membaca semua baris dan mengembalikannya sebagai list of strings (termasuk `\\n` di akhir baris)."
+  },
+  {
+    "topicId": "files-binary",
+    "topic": "Files (Binary)",
+    "subtopic": "Mode 'rb' dan 'wb'",
+    "question": "Mode pembukaan file manakah yang digunakan untuk membaca file biner?",
+    "options": [
+      "'r'",
+      "'rb'",
+      "'br+'",
+      "'bin'"
+    ],
+    "answer": 1,
+    "explanation": "`'rb'` berarti read binary, dan `'wb'` berarti write binary."
+  },
+  {
+    "topicId": "files-binary",
+    "topic": "Files (Binary)",
+    "subtopic": "Tipe str vs bytes",
+    "question": "Apa yang terjadi jika kita menjalankan `f.write('halo')` pada file yang dibuka dengan mode `'wb'`?",
+    "options": [
+      "Berhasil menulis teks 'halo'",
+      "Memicu TypeError karena mode biner butuh objek `bytes`",
+      "Otomatis dikonversi ke UTF-8",
+      "Memicu FileNotFoundError"
+    ],
+    "answer": 1,
+    "explanation": "Mode `'wb'` hanya menerima objek `bytes` (seperti `b'halo'` atau `'halo'.encode()`), bukan `str`."
+  },
+  {
+    "topicId": "files-binary",
+    "topic": "Files (Binary)",
+    "subtopic": "Serialisasi dengan pickle",
+    "question": "Fungsi modul `pickle` manakah yang dipakai untuk menyimpan objek Python ke file biner?",
+    "options": [
+      "pickle.write()",
+      "pickle.dump()",
+      "pickle.load()",
+      "pickle.save()"
+    ],
+    "answer": 1,
+    "explanation": "`pickle.dump(obj, f)` menyimpan objek ke file biner (`'wb'`), sedangkan `pickle.load(f)` membacanya kembali (`'rb'`)."
+  },
+  {
+    "topicId": "files-binary",
+    "topic": "Files (Binary)",
+    "subtopic": "Parameter encoding di mode biner",
+    "question": "Apa yang terjadi jika menulis `open('foto.jpg', 'rb', encoding='utf-8')`?",
+    "options": [
+      "File dibaca sebagai UTF-8",
+      "Memicu ValueError karena mode biner tidak menerima argumen encoding",
+      "Mengembalikan string kosong",
+      "Berhasil tanpa masalah"
+    ],
+    "answer": 1,
+    "explanation": "Mode biner membaca byte mentah tanpa dekode karakter, sehingga menyertakan `encoding=` memicu `ValueError`."
+  },
+  {
+    "topicId": "exception-handling",
+    "topic": "Exception Handling",
+    "subtopic": "try, except, else, finally",
+    "question": "Pada struktur `try ... except ... else ... finally`, kapan blok `else` dieksekusi?",
+    "options": [
+      "Selalu dieksekusi di akhir",
+      "Hanya jika terjadi error di blok try",
+      "Hanya jika TIDAK terjadi error di blok try",
+      "Hanya jika ada keyword raise"
+    ],
+    "answer": 2,
+    "explanation": "Blok `else` berjalan hanya ketika blok `try` selesai tanpa memicu exception; blok `finally` selalu berjalan."
+  },
+  {
+    "topicId": "exception-handling",
+    "topic": "Exception Handling",
+    "subtopic": "Tipe exception spesifik",
+    "question": "Exception apa yang muncul saat menjalankan `int('abc')`?",
+    "options": [
+      "TypeError",
+      "ValueError",
+      "KeyError",
+      "NameError"
+    ],
+    "answer": 1,
+    "explanation": "Tipe argumen sudah benar (`str`), tetapi nilainya (`'abc'`) tidak valid untuk dikonversi ke integer -> `ValueError`."
+  },
+  {
+    "topicId": "exception-handling",
+    "topic": "Exception Handling",
+    "subtopic": "Urutan multiple except",
+    "question": "Mengapa `except Exception:` harus diletakkan paling bawah dibanding `except ZeroDivisionError:`?",
+    "options": [
+      "Agar tidak terjadi SyntaxError",
+      "Karena `Exception` adalah superclass sehingga akan menangkap semua error lebih dulu jika ditaruh di atas",
+      "Karena Python hanya membaca except terakhir",
+      "Tidak ada bedanya"
+    ],
+    "answer": 1,
+    "explanation": "Python mencocokkan blok `except` dari atas ke bawah. Jika `except Exception:` di atas, blok spesifik di bawahnya tidak pernah tercapai."
+  },
+  {
+    "topicId": "exception-handling",
+    "topic": "Exception Handling",
+    "subtopic": "Keyword raise",
+    "question": "Keyword apa yang digunakan untuk memicu exception secara manual (misal saat validasi input)?",
+    "options": [
+      "throw",
+      "raise",
+      "error",
+      "except"
+    ],
+    "answer": 1,
+    "explanation": "Di Python, kita melempar exception secara manual dengan `raise ValueError('pesan')`."
+  },
+  {
+    "topicId": "oop-class-subclass",
+    "topic": "OOP: Class & Subclass",
+    "subtopic": "Definisi class & parameter self",
+    "question": "Apa fungsi parameter pertama `self` pada method instance di dalam sebuah class Python?",
+    "options": [
+      "Merujuk ke superclass",
+      "Merujuk ke objek (instance) yang sedang memanggil method tersebut",
+      "Menyimpan nama file Python",
+      "Opsional dan boleh dihilangkan"
+    ],
+    "answer": 1,
+    "explanation": "`self` adalah referensi ke instance objek itu sendiri agar method dapat mengakses atribut dan method miliknya."
+  },
+  {
+    "topicId": "oop-class-subclass",
+    "topic": "OOP: Class & Subclass",
+    "subtopic": "Inheritance & super()",
+    "question": "Bagaimana cara memanggil constructor superclass dari dalam `__init__` milik subclass?",
+    "options": [
+      "parent.__init__()",
+      "super().__init__(...)",
+      "self.super()",
+      "base.__init__(self)"
+    ],
+    "answer": 1,
+    "explanation": "`super().__init__(...)` memanggil constructor superclass tanpa perlu meneruskan `self` secara manual."
+  },
+  {
+    "topicId": "oop-class-subclass",
+    "topic": "OOP: Class & Subclass",
+    "subtopic": "isinstance() & issubclass()",
+    "question": "Jika `class Kucing(Hewan): pass` dan `k = Kucing()`, berapa nilai `isinstance(k, Hewan)`?",
+    "options": [
+      "True",
+      "False",
+      "None",
+      "TypeError"
+    ],
+    "answer": 0,
+    "explanation": "Objek dari subclass juga merupakan instance dari superclass-nya, sehingga `isinstance(k, Hewan)` bernilai `True`."
+  },
+  {
+    "topicId": "oop-class-subclass",
+    "topic": "OOP: Class & Subclass",
+    "subtopic": "Polimorfisme antar subclass",
+    "question": "Dua subclass `Anjing` dan `Kucing` sama-sama punya method `suara()`. Saat diiterasi dalam satu list dan dipanggil `h.suara()`, konsep OOP apa yang sedang diterapkan?",
+    "options": [
+      "Encapsulation",
+      "Polimorfisme",
+      "Overloading",
+      "Recursion"
+    ],
+    "answer": 1,
+    "explanation": "Polimorfisme memungkinkan objek dari kelas berbeda merespons pemanggilan method yang sama dengan perilaku masing-masing."
+  },
+  {
+    "topicId": "oop-overriding",
+    "topic": "OOP: Overriding",
+    "subtopic": "Redefine method superclass",
+    "question": "Jika superclass `A` punya `def info(self): return 'A'` dan subclass `B(A)` mendefinisikan `def info(self): return 'B'`, apa hasil `B().info()`?",
+    "options": [
+      "'A'",
+      "'B'",
+      "'AB'",
+      "Error duplikasi method"
+    ],
+    "answer": 1,
+    "explanation": "Subclass `B` menimpa (override) method `info` dari `A`, sehingga `B().info()` mengembalikan `'B'`."
+  },
+  {
+    "topicId": "oop-overriding",
+    "topic": "OOP: Overriding",
+    "subtopic": "Memperluas method lewat super()",
+    "question": "Di dalam method subclass yang meng-override `info(self)`, bagaimana cara tetap memanggil hasil `info()` milik superclass?",
+    "options": [
+      "self.info()",
+      "super().info()",
+      "override.info()",
+      "A.info()"
+    ],
+    "answer": 1,
+    "explanation": "`super().info()` memanggil implementasi superclass. Memanggil `self.info()` malah menyebabkan rekursi tak terbatas."
+  },
+  {
+    "topicId": "oop-overriding",
+    "topic": "OOP: Overriding",
+    "subtopic": "Override __str__",
+    "question": "Apa yang WAJIB dikembalikan (return) oleh special method `__str__(self)`?",
+    "options": [
+      "None (cukup pakai print di dalamnya)",
+      "Sebuah objek bertipe `str`",
+      "Sebuah list",
+      "Sebuah boolean"
+    ],
+    "answer": 1,
+    "explanation": "`__str__(self)` harus mengembalikan `str`. Jika hanya melakukan `print()` (mengembalikan `None`), `print(obj)` akan memicu `TypeError`."
+  },
+  {
+    "topicId": "oop-overriding",
+    "topic": "OOP: Overriding",
+    "subtopic": "__str__ vs __repr__",
+    "question": "Ketika sebuah objek berada di dalam list lalu kita mencetak list tersebut (`print([obj])`), method mana yang dipanggil Python?",
+    "options": [
+      "__str__",
+      "__repr__",
+      "__init__",
+      "__print__"
+    ],
+    "answer": 1,
+    "explanation": "Mencetak container seperti list selalu menggunakan `__repr__()` dari elemen-elemennya, sedangkan `print(obj)` memanggil `__str__()`."
+  },
+  {
+    "topicId": "oop-constructor",
+    "topic": "OOP: Constructor",
+    "subtopic": "Sintaks __init__",
+    "question": "Apa yang terjadi jika seseorang salah menulis `def _init_(self, nama):` (hanya satu underscore)?",
+    "options": [
+      "Tetap jalan sebagai constructor",
+      "Constructor tidak terpanggil saat instansiasi, lalu memicu TypeError jika diberi argumen",
+      "Memicu SyntaxError",
+      "Python otomatis memperbaikinya"
+    ],
+    "answer": 1,
+    "explanation": "Constructor Python wajib menggunakan dua underscore di kiri dan kanan (`__init__`). `_init_` dianggap method biasa."
+  },
+  {
+    "topicId": "oop-constructor",
+    "topic": "OOP: Constructor",
+    "subtopic": "Default parameter di __init__",
+    "question": "Pada `def __init__(self, nama, saldo=0):`, apa nilai `r.saldo` jika dibuat dengan `r = Rekening('Ali')`?",
+    "options": [
+      "None",
+      "0",
+      "TypeError",
+      "'Ali'"
+    ],
+    "answer": 1,
+    "explanation": "Karena argumen `saldo` tidak diisi, Python menggunakan nilai default `0`."
+  },
+  {
+    "topicId": "oop-constructor",
+    "topic": "OOP: Constructor",
+    "subtopic": "Return value __init__",
+    "question": "Apa yang terjadi jika `__init__` memiliki baris `return self.nama`?",
+    "options": [
+      "Instansiasi mengembalikan string nama",
+      "Memicu TypeError karena __init__() harus mengembalikan None",
+      "Diabaikan oleh Python",
+      "Memicu ValueError"
+    ],
+    "answer": 1,
+    "explanation": "Di Python, `__init__` hanya menginisialisasi objek dan tidak boleh mengembalikan nilai selain `None`."
+  },
+  {
+    "topicId": "oop-constructor",
+    "topic": "OOP: Constructor",
+    "subtopic": "Atribut mutable per objek",
+    "question": "Di mana sebaiknya atribut list kosong `riwayat = []` didefinisikan agar tiap objek punya daftar riwayat terpisah?",
+    "options": [
+      "Langsung di body class sebagai class attribute",
+      "Di dalam `__init__` sebagai `self.riwayat = []`",
+      "Di luar class sebagai variabel global",
+      "Sebagai default argument `def __init__(self, riwayat=[]):`"
+    ],
+    "answer": 1,
+    "explanation": "Meletakkan `self.riwayat = []` di dalam `__init__` memastikan setiap objek mendapatkan list baru yang terpisah."
+  },
+  {
+    "topicId": "oop-attributes",
+    "topic": "OOP: Attributes",
+    "subtopic": "Instance vs Class attribute",
+    "question": "Manakah pernyataan yang benar tentang class attribute?",
+    "options": [
+      "Didefinisikan menggunakan `self.x` di dalam `__init__`",
+      "Dibagikan oleh semua instance dari class tersebut",
+      "Tidak bisa diakses lewat nama class",
+      "Hilang saat objek pertama selesai dibuat"
+    ],
+    "answer": 1,
+    "explanation": "Class attribute didefinisikan di dalam body class dan dibagikan ke seluruh instance class tersebut."
+  },
+  {
+    "topicId": "oop-attributes",
+    "topic": "OOP: Attributes",
+    "subtopic": "Shadowing class attribute",
+    "question": "Jika `class A: x = 10`, lalu `a = A(); a.x = 20`, berapakah nilai `A.x` dan `a.x`?",
+    "options": [
+      "A.x = 20, a.x = 20",
+      "A.x = 10, a.x = 20",
+      "A.x = 10, a.x = 10",
+      "AttributeError"
+    ],
+    "answer": 1,
+    "explanation": "`a.x = 20` membuat instance attribute baru pada `a` (shadowing), sedangkan class attribute `A.x` tetap `10`."
+  },
+  {
+    "topicId": "oop-attributes",
+    "topic": "OOP: Attributes",
+    "subtopic": "Counter jumlah objek",
+    "question": "Bagaimana cara yang benar menaikkan class attribute `jumlah` setiap kali objek `Mhs` dibuat di `__init__`?",
+    "options": [
+      "self.jumlah += 1",
+      "Mhs.jumlah += 1",
+      "jumlah += 1",
+      "super().jumlah += 1"
+    ],
+    "answer": 1,
+    "explanation": "Menggunakan `Mhs.jumlah += 1` memperbarui class attribute bersama; `self.jumlah += 1` malah membuat instance attribute terpisah."
+  },
+  {
+    "topicId": "oop-attributes",
+    "topic": "OOP: Attributes",
+    "subtopic": "Urutan pencarian atribut",
+    "question": "Saat Python mengevaluasi `obj.attr`, di mana Python mencari `attr` terlebih dahulu?",
+    "options": [
+      "Di class dulu, baru di instance",
+      "Di instance (`obj.__dict__`) dulu, baru ke class dan superclass",
+      "Di variabel global dulu",
+      "Acak"
+    ],
+    "answer": 1,
+    "explanation": "Python selalu memeriksa namespace instance terlebih dahulu; jika tidak ada, barulah mencari di class lalu superclass."
+  },
+  {
+    "topicId": "oop-encapsulation",
+    "topic": "OOP: Encapsulation",
+    "subtopic": "Public attribute",
+    "question": "Penamaan atribut manakah yang menandakan atribut bersifat publik (bisa diakses bebas dari luar class)?",
+    "options": [
+      "self.nama",
+      "self.__nama",
+      "self._nama",
+      "self.__nama__"
+    ],
+    "answer": 0,
+    "explanation": "Atribut tanpa awalan underscore (`self.nama`) bersifat publik."
+  },
+  {
+    "topicId": "oop-encapsulation",
+    "topic": "OOP: Encapsulation",
+    "subtopic": "Protected convention (_attr)",
+    "question": "Apa arti satu underscore di depan nama atribut (`self._nilai`) di Python?",
+    "options": [
+      "Memicu AttributeError jika diakses dari luar",
+      "Konvensi bahwa atribut ditujukan untuk penggunaan internal class & subclass",
+      "Menjadikan atribut bertipe konstanta",
+      "Menghapus atribut otomatis"
+    ],
+    "answer": 1,
+    "explanation": "Satu underscore (`_attr`) adalah konvensi protected: tetap bisa diakses secara teknis, tetapi menandakan atribut internal."
+  },
+  {
+    "topicId": "oop-encapsulation",
+    "topic": "OOP: Encapsulation",
+    "subtopic": "Private attribute & name mangling",
+    "question": "Jika `class Dompet` mendefinisikan `self.__saldo = 100`, apa yang terjadi saat kita mencetak `d.__saldo` dari luar class?",
+    "options": [
+      "Mencetak 100",
+      "Memicu AttributeError",
+      "Mencetak None",
+      "Mencetak 0"
+    ],
+    "answer": 1,
+    "explanation": "Python melakukan name mangling pada `__saldo` menjadi `_Dompet__saldo`, sehingga `d.__saldo` dari luar memicu `AttributeError`."
+  },
+  {
+    "topicId": "oop-encapsulation",
+    "topic": "OOP: Encapsulation",
+    "subtopic": "Getter & Setter",
+    "question": "Apa tujuan utama menyediakan method setter (misal `set_saldo(val)`) untuk atribut private?",
+    "options": [
+      "Memperpendek jumlah baris kode",
+      "Memvalidasi nilai baru sebelum disimpan agar integritas data terjaga",
+      "Mengubah atribut menjadi class attribute",
+      "Menghindari penggunaan __init__"
+    ],
+    "answer": 1,
+    "explanation": "Setter memungkinkan validasi (misalnya menolak saldo negatif) sebelum mengubah nilai atribut private."
+  },
+  {
+    "topicId": "oop-operator-overloading",
+    "topic": "OOP: Operator Overloading",
+    "subtopic": "Operator aritmetika (__add__, __sub__)",
+    "question": "Special method manakah yang dipanggil Python saat mengevaluasi `v1 - v2`?",
+    "options": [
+      "__minus__",
+      "__sub__",
+      "__diff__",
+      "__neg__"
+    ],
+    "answer": 1,
+    "explanation": "Operator biner pengurangan `-` dipetakan ke `__sub__(self, other)`."
+  },
+  {
+    "topicId": "oop-operator-overloading",
+    "topic": "OOP: Operator Overloading",
+    "subtopic": "Operator perbandingan (__eq__, __lt__)",
+    "question": "Agar dua objek bisa dibandingkan dengan operator `<` (`obj1 < obj2`), method apa yang perlu diimplementasikan?",
+    "options": [
+      "__less__",
+      "__lt__",
+      "__eq__",
+      "__cmp__"
+    ],
+    "answer": 1,
+    "explanation": "Operator `<` (less than) dipetakan ke `__lt__(self, other)`, sedangkan `==` ke `__eq__(self, other)`."
+  },
+  {
+    "topicId": "oop-operator-overloading",
+    "topic": "OOP: Operator Overloading",
+    "subtopic": "__len__ & __contains__",
+    "question": "Special method apa yang dipanggil saat menjalankan `len(obj)`?",
+    "options": [
+      "__size__",
+      "__count__",
+      "__len__",
+      "__length__"
+    ],
+    "answer": 2,
+    "explanation": "Fungsi bawaan `len(obj)` memanggil method `__len__(self)` yang harus mengembalikan integer >= 0."
+  },
+  {
+    "topicId": "oop-operator-overloading",
+    "topic": "OOP: Operator Overloading",
+    "subtopic": "Mengembalikan objek baru di __add__",
+    "question": "Dalam `def __add__(self, other):` pada class `Vektor`, mengapa sebaiknya kita mengembalikan `Vektor(self.x + other.x, self.y + other.y)` daripada mengubah `self.x`?",
+    "options": [
+      "Agar ekspresi `v3 = v1 + v2` tidak merusak nilai asli `v1`",
+      "Karena `self.x` bersifat immutable",
+      "Karena Python melarang mengubah `self` di dalam method",
+      "Agar `v3` bertipe tuple"
+    ],
+    "answer": 0,
+    "explanation": "Operator `+` diharapkan menghasilkan objek baru tanpa memodifikasi operand kiri (`v1`)."
+  },
+  {
+    "topicId": "gui-widgets",
+    "topic": "GUI: Widgets",
+    "subtopic": "Tk() & mainloop()",
+    "question": "Apa fungsi `root.mainloop()` pada program GUI Tkinter?",
+    "options": [
+      "Menutup jendela aplikasi",
+      "Menjalankan event loop agar jendela tetap tampil dan merespons interaksi pengguna",
+      "Menghapus semua widget",
+      "Mengubah ukuran font"
+    ],
+    "answer": 1,
+    "explanation": "`mainloop()` menjaga jendela tetap aktif dan terus mendengarkan event seperti klik tombol dan input keyboard."
+  },
+  {
+    "topicId": "gui-widgets",
+    "topic": "GUI: Widgets",
+    "subtopic": "Label & .config()",
+    "question": "Bagaimana cara mengubah teks pada widget `lbl = tk.Label(root, text='Awal')` saat program berjalan?",
+    "options": [
+      "lbl.text = 'Baru'",
+      "lbl.config(text='Baru')",
+      "lbl.set('Baru')",
+      "lbl.change('Baru')"
+    ],
+    "answer": 1,
+    "explanation": "Method `.config(text=...)` (atau `.configure(...)`) digunakan untuk memperbarui properti widget Tkinter secara dinamis."
+  },
+  {
+    "topicId": "gui-widgets",
+    "topic": "GUI: Widgets",
+    "subtopic": "Entry: .get() & .delete()",
+    "question": "Tipe data apa yang selalu dikembalikan oleh `entry.get()` meskipun pengguna mengetik angka `42`?",
+    "options": [
+      "int",
+      "float",
+      "str",
+      "list"
+    ],
+    "answer": 2,
+    "explanation": "`Entry.get()` selalu mengembalikan `str` (`'42'`). Konversi dengan `int()` atau `float()` jika ingin dihitung."
+  },
+  {
+    "topicId": "gui-widgets",
+    "topic": "GUI: Widgets",
+    "subtopic": "pack() vs grid()",
+    "question": "Apa masalah pada baris `e = tk.Entry(root).pack()`?",
+    "options": [
+      "Entry tidak muncul di layar",
+      "Variabel `e` bernilai `None` sehingga `e.get()` akan error",
+      "Memicu SyntaxError",
+      "Tidak ada masalah"
+    ],
+    "answer": 1,
+    "explanation": "`.pack()` mengembalikan `None`. Pisahkan menjadi dua baris: `e = tk.Entry(root)` lalu `e.pack()`."
+  },
+  {
+    "topicId": "gui-event-driven",
+    "topic": "GUI: Event-Driven",
+    "subtopic": "Konsep event-driven",
+    "question": "Apa ciri utama pemrograman event-driven pada aplikasi GUI?",
+    "options": [
+      "Kode hanya dieksekusi lurus dari atas ke bawah lalu selesai",
+      "Alur eksekusi fungsi dipicu oleh kejadian/interaksi pengguna seperti klik tombol",
+      "Tidak boleh menggunakan function",
+      "Hanya berjalan di terminal teks"
+    ],
+    "answer": 1,
+    "explanation": "Pada event-driven programming, program menunggu event dari pengguna lalu memanggil fungsi callback yang terdaftar."
+  },
+  {
+    "topicId": "gui-event-driven",
+    "topic": "GUI: Event-Driven",
+    "subtopic": "Callback command=fungsi",
+    "question": "Mengapa `tk.Button(root, text='Klik', command=aksi())` salah?",
+    "options": [
+      "Parameter command tidak ada di Button",
+      "Fungsi `aksi()` langsung dieksekusi saat tombol dibuat, bukan saat diklik",
+      "Command hanya menerima angka",
+      "Akan memicu IndentationError"
+    ],
+    "answer": 1,
+    "explanation": "Tanda `()` memanggil fungsi seketika. Berikan referensi fungsinya saja: `command=aksi`."
+  },
+  {
+    "topicId": "gui-event-driven",
+    "topic": "GUI: Event-Driven",
+    "subtopic": "Mengirim argumen dengan lambda",
+    "question": "Bagaimana cara menghubungkan `Button` ke fungsi `tambah(5)` yang membutuhkan argumen?",
+    "options": [
+      "command=tambah(5)",
+      "command=lambda: tambah(5)",
+      "command='tambah(5)'",
+      "command=tambah, args=5"
+    ],
+    "answer": 1,
+    "explanation": "Membungkusnya dengan `lambda: tambah(5)` menunda eksekusi fungsi sampai tombol benar-benar diklik."
+  },
+  {
+    "topicId": "gui-event-driven",
+    "topic": "GUI: Event-Driven",
+    "subtopic": "OOP + Tkinter",
+    "question": "Jika membuat GUI di dalam class `App`, bagaimana cara menghubungkan tombol ke method `hitung(self)` milik class tersebut?",
+    "options": [
+      "command=hitung",
+      "command=self.hitung",
+      "command=App.hitung()",
+      "command=self.hitung()"
+    ],
+    "answer": 1,
+    "explanation": "Gunakan referensi bound method `command=self.hitung` (tanpa tanda kurung) agar dipanggil pada instance `self` saat tombol diklik."
+  }
+];
+
+    const FREE_RESOURCES = [
+      {
+        id: 'freecodecamp',
+        name: 'freeCodeCamp: Scientific Computing with Python',
+        category: 'theory-practice',
+        categoryLabel: 'Teori + Proyek',
+        url: 'https://www.freecodecamp.org/learn/scientific-computing-with-python',
+        desc: 'Kurikulum interaktif langsung di browser mencakup kontrol alur, struktur data, rekursi, algoritma, hingga OOP dan enkapsulasi.',
+        bestFor: ['Kontrol Alur', 'Struktur Data', 'Rekursif', 'OOP']
+      },
+      {
+        id: 'pynative-exercises',
+        name: 'PYnative: Tutorial & 800+ Latihan Python',
+        category: 'theory-practice',
+        categoryLabel: 'Teori + 800+ Soal',
+        url: 'https://pynative.com/python-exercises-with-solutions/',
+        desc: 'Ringkasan teori per topik disertai ratusan latihan coding, editor online, petunjuk, dan pembahasan solusi.',
+        bestFor: ['String', 'List/Dict/Set', 'File Handling', 'OOP']
+      },
+      {
+        id: 'exercism',
+        name: 'Exercism: Python Track (146 Latihan)',
+        category: 'practice',
+        categoryLabel: 'Bank Soal',
+        url: 'https://exercism.org/tracks/python/exercises',
+        desc: '146 latihan coding terstruktur dengan automated tests dan opsi ulasan gratis dari mentor komunitas.',
+        bestFor: ['Function', 'Struktur Data', 'Exception', 'OOP']
+      },
+      {
+        id: 'hackerrank',
+        name: 'HackerRank: Solve Python',
+        category: 'practice',
+        categoryLabel: 'Bank Soal',
+        url: 'https://www.hackerrank.com/domains/python',
+        desc: 'Tantangan coding berjenjang dengan auto-grader untuk If-Else, Loops, Struktur Data, dan Classes.',
+        bestFor: ['If-Else', 'Iterasi', 'Struktur Data', 'Classes']
+      },
+      {
+        id: 'codingbat',
+        name: 'CodingBat: Python Practice',
+        category: 'practice',
+        categoryLabel: 'Latihan Cepat',
+        url: 'https://codingbat.com/python',
+        desc: 'Latihan singkat di browser untuk mempertajam logika percabangan, loop, String, dan List.',
+        bestFor: ['If-Else', 'Iterasi', 'String', 'List']
+      },
+      {
+        id: 'w3resource-oop',
+        name: 'w3resource: 55 Soal OOP Python',
+        category: 'practice',
+        categoryLabel: 'Bank Soal OOP',
+        url: 'https://www.w3resource.com/python-exercises/oop/index.php',
+        desc: 'Fokus latihan Object-Oriented Programming lengkap dengan contoh solusi dan editor online.',
+        bestFor: ['Class & Subclass', 'Constructor', 'Overriding']
+      },
+      {
+        id: 'realpython-tkinter',
+        name: 'Real Python: Tutorial GUI Tkinter',
+        category: 'theory-practice',
+        categoryLabel: 'Teori + Latihan GUI',
+        url: 'https://realpython.com/python-gui-tkinter/',
+        desc: 'Panduan lengkap Tkinter (Label, Entry, Button, pack/grid, dan event-driven programming) beserta latihan.',
+        bestFor: ['Label, Entry, Button', 'Event-Driven']
+      },
+      {
+        id: 'pythontutor',
+        name: 'Python Tutor: Visualisasi Eksekusi Kode',
+        category: 'visualizer',
+        categoryLabel: 'Visualisasi',
+        url: 'https://pythontutor.com/visualize.html',
+        desc: 'Visualisasi langkah demi langkah isi memori, pointer objek, string immutability, list aliasing, dan call stack rekursif.',
+        bestFor: ['Tracing Kode', 'Aliasing', 'Rekursif', 'OOP']
+      }
+    ];
+
+    const TOPIC_RESOURCES = {
+  "if-else": [
+    {
+      "title": "CodingBat: Logic (If-Else & Boolean)",
+      "type": "2 bagian",
+      "links": [
+        {
+          "label": "Logic-1 (basic if, else, and, or, not)",
+          "url": "https://codingbat.com/python/Logic-1"
+        },
+        {
+          "label": "Logic-2 (medium boolean puzzles)",
+          "url": "https://codingbat.com/python/Logic-2"
+        }
+      ]
+    },
+    {
+      "title": "PYnative: 40+ Soal If-Else & Loop",
+      "type": "Latihan + Solusi",
+      "url": "https://pynative.com/python-if-else-and-for-loop-exercise-with-solutions/"
+    },
+    {
+      "title": "freeCodeCamp: Scientific Computing with Python",
+      "type": "Teori + Proyek",
+      "url": "https://www.freecodecamp.org/learn/scientific-computing-with-python"
+    }
+  ],
+  "iterasi": [
+    {
+      "title": "PYnative: 40+ Soal For, While & Nested Loop",
+      "type": "Latihan + Solusi",
+      "url": "https://pynative.com/python-if-else-and-for-loop-exercise-with-solutions/"
+    },
+    {
+      "title": "CodingBat: Warmup-2 (Loop Drills)",
+      "type": "Latihan Cepat",
+      "url": "https://codingbat.com/python/Warmup-2"
+    },
+    {
+      "title": "Python Tutor: Visualisasi Step-by-Step Loop",
+      "type": "Visualisasi",
+      "url": "https://pythontutor.com/visualize.html"
+    }
+  ],
+  "string": [
+    {
+      "title": "CodingBat: Python String",
+      "type": "2 bagian",
+      "links": [
+        {
+          "label": "String-1 (slicing, indexing, dasar)",
+          "url": "https://codingbat.com/python/String-1"
+        },
+        {
+          "label": "Warmup-2 (string dengan loop)",
+          "url": "https://codingbat.com/python/Warmup-2"
+        }
+      ]
+    },
+    {
+      "title": "PYnative: 35+ Soal String Python",
+      "type": "Latihan + Solusi",
+      "url": "https://pynative.com/python-string-exercise/"
+    },
+    {
+      "title": "Python Tutor: Visualisasi String Immutability",
+      "type": "Visualisasi",
+      "url": "https://pythontutor.com/visualize.html"
+    }
+  ],
+  "list": [
+    {
+      "title": "CodingBat: Python List",
+      "type": "2 bagian",
+      "links": [
+        {
+          "label": "List-1 (basic list, tanpa loop)",
+          "url": "https://codingbat.com/python/List-1"
+        },
+        {
+          "label": "List-2 (medium list dengan loop)",
+          "url": "https://codingbat.com/python/List-2"
+        }
+      ]
+    },
+    {
+      "title": "PYnative: 45 Soal List Python",
+      "type": "Latihan + Solusi",
+      "url": "https://pynative.com/python-list-exercise-with-solutions/"
+    },
+    {
+      "title": "Python Tutor: Visualisasi Aliasing vs Copy",
+      "type": "Visualisasi",
+      "url": "https://pythontutor.com/visualize.html"
+    }
+  ],
+  "tuple": [
+    {
+      "title": "PYnative: 30 Soal Tuple Python",
+      "type": "Latihan + Solusi",
+      "url": "https://pynative.com/python-tuple-exercise-with-solutions/"
+    },
+    {
+      "title": "Exercism: Python Track",
+      "type": "Latihan",
+      "url": "https://exercism.org/tracks/python/exercises"
+    }
+  ],
+  "dictionary": [
+    {
+      "title": "PYnative: 40 Soal Dictionary Python",
+      "type": "Latihan + Solusi",
+      "url": "https://pynative.com/python-dictionary-exercise-with-solutions/"
+    },
+    {
+      "title": "Exercism: Python Track",
+      "type": "Latihan",
+      "url": "https://exercism.org/tracks/python/exercises"
+    }
+  ],
+  "set": [
+    {
+      "title": "PYnative: 30 Soal Set & Operasi Himpunan",
+      "type": "Latihan + Solusi",
+      "url": "https://pynative.com/python-set-exercise-with-solutions/"
+    },
+    {
+      "title": "HackerRank: Solve Python",
+      "type": "Bank Soal",
+      "url": "https://www.hackerrank.com/domains/python"
+    }
+  ],
+  "function": [
+    {
+      "title": "PYnative: 18 Soal Functions Python",
+      "type": "Latihan + Solusi",
+      "url": "https://pynative.com/python-functions-exercise-with-solutions/"
+    },
+    {
+      "title": "freeCodeCamp: Scientific Computing with Python",
+      "type": "Teori + Proyek",
+      "url": "https://www.freecodecamp.org/learn/scientific-computing-with-python"
+    },
+    {
+      "title": "Python Tutor: Visualisasi Scope & Frame",
+      "type": "Visualisasi",
+      "url": "https://pythontutor.com/visualize.html"
+    }
+  ],
+  "rekursif": [
+    {
+      "title": "w3resource: 55 Soal Rekursi Python",
+      "type": "Latihan + Solusi",
+      "url": "https://www.w3resource.com/python-exercises/data-structures-and-algorithms/python-recursion.php"
+    },
+    {
+      "title": "Python Tutor: Visualisasi Call Stack",
+      "type": "Visualisasi",
+      "url": "https://pythontutor.com/visualize.html"
+    },
+    {
+      "title": "freeCodeCamp: Algorithms & Recursion",
+      "type": "Teori + Proyek",
+      "url": "https://www.freecodecamp.org/learn/scientific-computing-with-python"
+    }
+  ],
+  "files-non-binary": [
+    {
+      "title": "PYnative: 30+ Soal File Handling Python",
+      "type": "Latihan + Solusi",
+      "url": "https://pynative.com/python-file-handling-exercises/"
+    },
+    {
+      "title": "PYnative: Tutorial Python File Handling",
+      "type": "Teori",
+      "url": "https://pynative.com/python/"
+    }
+  ],
+  "files-binary": [
+    {
+      "title": "PYnative: 30+ Soal File Handling & I/O",
+      "type": "Latihan + Solusi",
+      "url": "https://pynative.com/python-file-handling-exercises/"
+    },
+    {
+      "title": "PYnative: Tutorial Python",
+      "type": "Teori",
+      "url": "https://pynative.com/python/"
+    }
+  ],
+  "exception-handling": [
+    {
+      "title": "PYnative & w3resource: Exceptions",
+      "type": "2 bagian",
+      "links": [
+        {
+          "label": "PYnative: Panduan try, except, else, finally",
+          "url": "https://pynative.com/python-exceptions/"
+        },
+        {
+          "label": "w3resource: 50 Soal Exception Handling",
+          "url": "https://www.w3resource.com/python-exercises/python-exception-handling-exercises.php"
+        }
+      ]
+    },
+    {
+      "title": "HackerRank: Exceptions Challenge",
+      "type": "2 bagian",
+      "links": [
+        {
+          "label": "Soal: Exceptions (ZeroDivision & ValueError)",
+          "url": "https://www.hackerrank.com/challenges/exceptions/problem"
+        },
+        {
+          "label": "Python Debugging Challenges",
+          "url": "https://www.hackerrank.com/domains/python/py-debugging"
+        }
+      ]
+    }
+  ],
+  "oop-class-subclass": [
+    {
+      "title": "PYnative: OOP (Teori & Latihan)",
+      "type": "2 bagian",
+      "links": [
+        {
+          "label": "Teori: Classes & Objects in Python",
+          "url": "https://pynative.com/python-classes-and-objects/"
+        },
+        {
+          "label": "Latihan: 30+ Soal OOP & Inheritance",
+          "url": "https://pynative.com/python-object-oriented-programming-oop-exercise/"
+        }
+      ]
+    },
+    {
+      "title": "w3resource: 55 Soal OOP Python",
+      "type": "Bank Soal",
+      "url": "https://www.w3resource.com/python-exercises/oop/index.php"
+    },
+    {
+      "title": "freeCodeCamp: Classes & Objects Projects",
+      "type": "Teori + Proyek",
+      "url": "https://www.freecodecamp.org/learn/scientific-computing-with-python"
+    }
+  ],
+  "oop-overriding": [
+    {
+      "title": "PYnative: Overriding & __str__",
+      "type": "2 bagian",
+      "links": [
+        {
+          "label": "Polymorphism & Method Overriding",
+          "url": "https://pynative.com/python-polymorphism/"
+        },
+        {
+          "label": "Classes, Objects & __str__()",
+          "url": "https://pynative.com/python-classes-and-objects/"
+        }
+      ]
+    },
+    {
+      "title": "w3resource: 55 Soal OOP Python",
+      "type": "Bank Soal",
+      "url": "https://www.w3resource.com/python-exercises/oop/index.php"
+    }
+  ],
+  "oop-constructor": [
+    {
+      "title": "PYnative: Constructors (__init__)",
+      "type": "2 bagian",
+      "links": [
+        {
+          "label": "Teori: __init__ & self Parameter",
+          "url": "https://pynative.com/python-classes-and-objects/"
+        },
+        {
+          "label": "Latihan: 30+ Soal OOP Python",
+          "url": "https://pynative.com/python-object-oriented-programming-oop-exercise/"
+        }
+      ]
+    },
+    {
+      "title": "w3resource: 55 Soal OOP Python",
+      "type": "Bank Soal",
+      "url": "https://www.w3resource.com/python-exercises/oop/index.php"
+    }
+  ],
+  "oop-attributes": [
+    {
+      "title": "PYnative: Class vs Instance Attributes",
+      "type": "2 bagian",
+      "links": [
+        {
+          "label": "Teori: Class & Instance Variables",
+          "url": "https://pynative.com/python-classes-and-objects/"
+        },
+        {
+          "label": "Latihan: 30+ Soal OOP Python",
+          "url": "https://pynative.com/python-object-oriented-programming-oop-exercise/"
+        }
+      ]
+    },
+    {
+      "title": "Python Tutor: Visualisasi Objek & Class",
+      "type": "Visualisasi",
+      "url": "https://pythontutor.com/visualize.html"
+    }
+  ],
+  "oop-encapsulation": [
+    {
+      "title": "PYnative: Encapsulation (Private & Public)",
+      "type": "2 bagian",
+      "links": [
+        {
+          "label": "Teori: Public, Protected, Private & Name Mangling",
+          "url": "https://pynative.com/python-encapsulation/"
+        },
+        {
+          "label": "Latihan: 30+ Soal OOP Python",
+          "url": "https://pynative.com/python-object-oriented-programming-oop-exercise/"
+        }
+      ]
+    },
+    {
+      "title": "freeCodeCamp: Learn Encapsulation Project",
+      "type": "Teori + Proyek",
+      "url": "https://www.freecodecamp.org/learn/scientific-computing-with-python"
+    }
+  ],
+  "oop-operator-overloading": [
+    {
+      "title": "PYnative: Operator Overloading (__add__, dll)",
+      "type": "Teori + Contoh",
+      "url": "https://pynative.com/python-polymorphism/"
+    },
+    {
+      "title": "HackerRank: Python Classes (Complex Numbers)",
+      "type": "Bank Soal",
+      "url": "https://www.hackerrank.com/domains/python/py-classes"
+    }
+  ],
+  "gui-widgets": [
+    {
+      "title": "Real Python: Panduan GUI Tkinter",
+      "type": "Teori + Latihan",
+      "url": "https://realpython.com/python-gui-tkinter/"
+    },
+    {
+      "title": "w3resource: Latihan Tkinter (117 Soal)",
+      "type": "2 bagian",
+      "links": [
+        {
+          "label": "Tkinter Basic, Layout & Widgets",
+          "url": "https://www.w3resource.com/python-exercises/tkinter/index.php"
+        },
+        {
+          "label": "Tkinter Events & Event Handling (13 soal)",
+          "url": "https://www.w3resource.com/python-exercises/tkinter/tkinter_events_and_event_handling.php"
+        }
+      ]
+    }
+  ],
+  "gui-event-driven": [
+    {
+      "title": "w3resource: Tkinter Events & Event Handling (13 Soal)",
+      "type": "Latihan + Solusi",
+      "url": "https://www.w3resource.com/python-exercises/tkinter/tkinter_events_and_event_handling.php"
+    },
+    {
+      "title": "Real Python: Event Handling & Command Tkinter",
+      "type": "Teori + Latihan",
+      "url": "https://realpython.com/python-gui-tkinter/"
+    }
+  ]
+};
+
+    const ALL_TOPICS = [];
+    PHASES.forEach(p => {
+      p.topics.forEach(t => {
+        ALL_TOPICS.push({ ...t, phaseId: p.id, phaseNumber: p.number, phaseTitle: p.title });
+      });
+    });
+
+    const STORAGE_KEY = 'dpp_uas_roadmap_state_v1';
+    let state = {
+      view: 'roadmap',
+      search: '',
+      activeTopicId: null,
+      checklist: {},
+      quizIndex: 0,
+      quizFilter: 'all',
+      quizOrder: [],
+      quizAnswers: {},
+      resourceCategory: 'all'
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed.checklist) state.checklist = parsed.checklist;
+          if (parsed.quizAnswers) state.quizAnswers = parsed.quizAnswers;
+        }
+      } catch (e) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          checklist: state.checklist,
+          quizAnswers: state.quizAnswers
+        }));
+      } catch (e) {}
+    }
+
+    function getSubProgress(topic) {
+      const total = topic.subtopics.length;
+      let done = 0;
+      topic.subtopics.forEach((_, idx) => {
+        if (state.checklist[`${topic.id}:${idx}`]) done++;
+      });
+      return { done, total };
+    }
+
+    function getQuizProgress(topicId) {
+      let total = 0;
+      let correct = 0;
+      let answered = 0;
+      QUIZ_QUESTIONS.forEach((q, idx) => {
+        if (q.topicId === topicId) {
+          total++;
+          if (state.quizAnswers[idx] !== undefined) {
+            answered++;
+            if (state.quizAnswers[idx] === q.answer) correct++;
+          }
+        }
+      });
+      return { correct, answered, total };
+    }
+
+    function getTopicMastery(topic) {
+      const sub = getSubProgress(topic);
+      const quiz = getQuizProgress(topic.id);
+      const earned = sub.done + quiz.correct;
+      const total = sub.total + quiz.total;
+      const pct = total ? Math.round((earned / total) * 100) : 0;
+      return { pct, sub, quiz, earned, total };
+    }
+
+
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function formatRichText(str) {
+      return escapeHtml(str)
+        .replace(/`([^`]+)`/g, '<code class="px-1 py-0.5 rounded bg-[#F4F2EE] text-[#1C1917] text-[0.88em] font-mono">$1</code>')
+        .replace(/\*\*([^*]+)\*\*/g, '<strong class="font-semibold">$1</strong>');
+    }
+
+    function highlightPython(code) {
+      let html = escapeHtml(code);
+      return html.split('\n').map(line => {
+        const commentIdx = line.indexOf('#');
+        let mainPart = commentIdx >= 0 ? line.slice(0, commentIdx) : line;
+        let commentPart = commentIdx >= 0 ? `<span class="cm">${line.slice(commentIdx)}</span>` : '';
+        mainPart = mainPart.replace(/(f?&quot;.*?&quot;|f?'.*?'|f?".*?")/g, '<span class="str">$1</span>');
+        mainPart = mainPart.replace(/\b(def|class|return|if|elif|else|for|in|while|break|continue|try|except|finally|raise|with|as|import|from|lambda|and|or|not|True|False|None|pass)\b/g, '<span class="kw">$1</span>');
+        mainPart = mainPart.replace(/\b(self|super|print|len|range|int|float|str|list|dict|set|tuple|open|isinstance|type|min|max|sum|round)\b/g, '<span class="fn">$1</span>');
+        mainPart = mainPart.replace(/\b(\d+)\b/g, '<span class="num">$1</span>');
+        return mainPart + commentPart;
+      }).join('\n');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2000);
+    }
+
+    function updateProgressBar() {
+      let totalEarned = 0;
+      let totalPossible = 0;
+      ALL_TOPICS.forEach(t => {
+        const m = getTopicMastery(t);
+        totalEarned += m.earned;
+        totalPossible += m.total;
+      });
+      const overallPct = totalPossible ? Math.round((totalEarned / totalPossible) * 100) : 0;
+
+      document.getElementById('progress-label').textContent = `${overallPct}%`;
+      document.getElementById('bar-mastered').style.width = `${overallPct}%`;
+    }
+
+    function matchesFilters(topic) {
+      if (state.search.trim()) {
+        const q = state.search.toLowerCase();
+        const hay = `${topic.title} ${topic.boardLabel} ${topic.desc} ${topic.subtopics.join(' ')}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    }
+
+    function renderRoadmap() {
+      const container = document.getElementById('roadmap-container');
+      const emptyEl = document.getElementById('roadmap-empty');
+      let html = '';
+      let visibleCount = 0;
+
+      PHASES.forEach(phase => {
+        const filteredTopics = phase.topics.filter(matchesFilters);
+        if (filteredTopics.length === 0) return;
+        visibleCount += filteredTopics.length;
+        let pEarned = 0, pTotal = 0;
+        phase.topics.forEach(t => {
+          const m = getTopicMastery(t);
+          pEarned += m.earned;
+          pTotal += m.total;
+        });
+        const phasePct = pTotal ? Math.round((pEarned / pTotal) * 100) : 0;
+
+        html += `
+          <div>
+            <div class="flex items-baseline justify-between mb-2.5">
+              <div class="flex items-baseline gap-2.5">
+                <span class="text-xs font-mono text-[#9C968E]">${phase.number}</span>
+                <h2 class="text-sm font-semibold text-[#1C1917]">${phase.title}</h2>
+              </div>
+              <span class="text-xs font-mono text-[#9C968E]">${phasePct}%</span>
+            </div>
+
+            <div class="divide-y hairline border hairline bg-white rounded">
+              ${filteredTopics.map(topic => {
+                const m = getTopicMastery(topic);
+                return `
+                  <button type="button" data-topic-id="${topic.id}" class="row-item w-full text-left px-4 py-3 flex items-center justify-between gap-4">
+                    <div class="min-w-0 flex items-baseline gap-3">
+                      <span class="text-sm font-medium ${m.pct === 100 ? 'text-[#6B655E]' : 'text-[#1C1917]'} truncate">${escapeHtml(topic.title)}</span>
+                      <span class="hidden sm:inline text-xs font-mono text-[#9C968E] truncate">${escapeHtml(topic.boardLabel)}</span>
+                    </div>
+                    <span class="text-xs font-mono ${m.pct === 100 ? 'text-[#2E5E4E]' : m.pct > 0 ? 'text-[#1C1917]' : 'text-[#9C968E]'} shrink-0">${m.pct}%</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+      emptyEl.classList.toggle('hidden', visibleCount > 0);
+    }
+
+    function renderMindmap() {
+      const branchesEl = document.getElementById('mindmap-branches');
+      let html = '';
+
+      PHASES.forEach(phase => {
+        const topics = phase.topics.filter(matchesFilters);
+        if (topics.length === 0) return;
+
+        html += `
+          <div>
+            <div class="flex items-baseline gap-2 mb-2.5">
+              <span class="text-xs font-mono text-[#9C968E]">${phase.number}</span>
+              <h3 class="text-sm font-semibold text-[#1C1917]">${phase.title}</h3>
+            </div>
+            <div class="border-l hairline ml-2 pl-4 space-y-1.5">
+              ${topics.map(t => {
+                const m = getTopicMastery(t);
+                const mark = m.pct === 100 ? '[x]' : m.pct > 0 ? '[-]' : '[ ]';
+                const markColor = m.pct === 100 ? 'text-[#2E5E4E]' : m.pct > 0 ? 'text-[#8A5A19]' : 'text-[#9C968E]';
+                return `
+                  <button type="button" data-topic-id="${t.id}" class="row-item w-full text-left px-2.5 py-1.5 rounded flex items-baseline justify-between gap-3">
+                    <div class="min-w-0 flex items-baseline gap-2">
+                      <span class="text-xs font-mono ${markColor} shrink-0">${mark}</span>
+                      <span class="text-sm text-[#1C1917] truncate">${escapeHtml(t.title)}</span>
+                    </div>
+                    <span class="text-[11px] font-mono ${m.pct === 100 ? 'text-[#2E5E4E]' : 'text-[#9C968E]'} shrink-0">${m.pct}%</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      });
+
+      branchesEl.innerHTML = html || '<p class="text-sm text-[#6B655E]">Tidak ada topik yang cocok.</p>';
+    }
+
+    function populateQuizFilter() {
+      const sel = document.getElementById('quiz-topic-filter');
+      if (sel.options.length > 0) return;
+      let html = `<option value="all">Semua Materi (${QUIZ_QUESTIONS.length} soal)</option>`;
+      PHASES.forEach(p => {
+        const count = p.topics.reduce((acc, t) => acc + QUIZ_QUESTIONS.filter(q => q.topicId === t.id).length, 0);
+        html += `<optgroup label="${p.number} ${escapeHtml(p.title)} (${count} soal)">`;
+        p.topics.forEach(t => {
+          const tCount = QUIZ_QUESTIONS.filter(q => q.topicId === t.id).length;
+          html += `<option value="${t.id}">${escapeHtml(t.title)} (${tCount})</option>`;
+        });
+        html += `</optgroup>`;
+      });
+      sel.innerHTML = html;
+    }
+
+    function getActiveQuizIndices() {
+      const base = [];
+      QUIZ_QUESTIONS.forEach((q, idx) => {
+        if (state.quizFilter === 'all' || q.topicId === state.quizFilter) base.push(idx);
+      });
+      if (state.quizOrder.length === base.length && state.quizOrder.every(i => base.includes(i))) {
+        return state.quizOrder;
+      }
+      state.quizOrder = base;
+      return base;
+    }
+
+    function renderQuiz() {
+      populateQuizFilter();
+      document.getElementById('quiz-topic-filter').value = state.quizFilter;
+      const body = document.getElementById('quiz-body');
+      const indices = getActiveQuizIndices();
+      const total = indices.length;
+      if (state.quizIndex >= total) state.quizIndex = 0;
+
+      let score = 0;
+      indices.forEach(origIdx => {
+        if (state.quizAnswers[origIdx] === QUIZ_QUESTIONS[origIdx].answer) score++;
+      });
+      document.getElementById('quiz-score-badge').textContent = `Skor ${score}/${total}`;
+
+      const origIdx = indices[state.quizIndex];
+      const q = QUIZ_QUESTIONS[origIdx];
+      const chosen = state.quizAnswers[origIdx];
+      const answered = chosen !== undefined;
+
+      body.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-[#6B655E] mb-3">
+          <span>${escapeHtml(q.topic)} / ${escapeHtml(q.subtopic)}</span>
+          <span>${state.quizIndex + 1} / ${total}</span>
+        </div>
+
+        <pre class="bg-white border hairline rounded p-4 text-sm text-[#1C1917] whitespace-pre-wrap font-sans leading-relaxed mb-4">${escapeHtml(q.question)}</pre>
+
+        <div class="space-y-2">
+          ${q.options.map((opt, idx) => {
+            let cls = 'border-[#E5E2DC] bg-white hover:border-[#1C1917] text-[#1C1917]';
+            if (answered) {
+              if (idx === q.answer) cls = 'border-[#2E5E4E] bg-[#EEF4F1] text-[#2E5E4E] font-medium';
+              else if (idx === chosen) cls = 'border-[#9B2C2C] bg-[#FDF2F2] text-[#9B2C2C]';
+              else cls = 'border-[#E5E2DC] bg-[#FAF9F6] text-[#9C968E]';
+            }
+            const letter = String.fromCharCode(65 + idx);
+            return `
+              <button type="button" data-quiz-opt="${idx}" data-orig-idx="${origIdx}" ${answered ? 'disabled' : ''} class="quiz-opt-btn w-full text-left px-3.5 py-2.5 rounded border text-sm transition flex items-baseline gap-3 ${cls}">
+                <span class="font-mono text-xs shrink-0">${letter}.</span>
+                <span>${escapeHtml(opt)}</span>
+              </button>
+            `;
+          }).join('')}
+        </div>
+
+        ${answered ? `
+          <div class="mt-4 border-l-2 border-[#1C1917] pl-4 py-1 text-xs sm:text-sm text-[#1C1917] leading-relaxed">
+            <span class="font-mono text-xs uppercase text-[#6B655E] block mb-0.5">${chosen === q.answer ? 'Benar' : 'Kurang tepat'}</span>
+            ${formatRichText(q.explanation)}
+          </div>
+        ` : ''}
+
+        <div class="mt-6 pt-4 border-t hairline flex items-center justify-between text-xs font-mono">
+          <button id="btn-quiz-prev" type="button" ${state.quizIndex === 0 ? 'disabled' : ''} class="text-[#1C1917] hover:underline disabled:opacity-30">&larr; Sebelumnya</button>
+          <button id="btn-quiz-next" type="button" ${state.quizIndex === total - 1 ? 'disabled' : ''} class="px-3 py-1.5 rounded bg-[#1C1917] text-[#FAF9F6] hover:bg-[#332E2A] disabled:opacity-30">Berikutnya &rarr;</button>
+        </div>
+      `;
+    }
+
+    function renderResources() {
+      const grid = document.getElementById('resources-grid');
+      const q = state.search.trim().toLowerCase();
+      const filtered = FREE_RESOURCES.filter(r => {
+        if (state.resourceCategory !== 'all' && r.category !== state.resourceCategory) return false;
+        if (q) {
+          const hay = `${r.name} ${r.desc} ${r.bestFor.join(' ')} ${r.categoryLabel}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '<div class="py-10 text-center text-sm text-[#6B655E]">Tidak ada situs yang cocok.</div>';
+        return;
+      }
+
+      grid.innerHTML = filtered.map(r => `
+        <a href="${r.url}" target="_blank" rel="noopener noreferrer" class="row-item block px-4 py-4">
+          <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
+            <h3 class="text-sm font-medium text-[#1C1917] underline-offset-4 hover:underline">${escapeHtml(r.name)} &nearr;</h3>
+            <span class="text-[11px] font-mono text-[#6B655E] shrink-0">${escapeHtml(r.categoryLabel)}</span>
+          </div>
+          <p class="text-xs text-[#6B655E] mt-1 leading-relaxed">${escapeHtml(r.desc)}</p>
+          <div class="mt-2 text-[11px] font-mono text-[#9C968E]">${r.bestFor.map(escapeHtml).join(' / ')}</div>
+        </a>
+      `).join('');
+    }
+
+    function openDrawer(topicId) {
+      const idx = ALL_TOPICS.findIndex(t => t.id === topicId);
+      if (idx === -1) return;
+      state.activeTopicId = topicId;
+      const topic = ALL_TOPICS[idx];
+
+      document.getElementById('drawer-phase-badge').textContent = `${topic.phaseNumber} ${topic.phaseTitle}`;
+      document.getElementById('drawer-board-tag').textContent = topic.boardLabel;
+      document.getElementById('drawer-title').textContent = topic.title;
+      document.getElementById('drawer-desc').innerHTML = formatRichText(topic.desc);
+
+
+
+      const m = getTopicMastery(topic);
+      document.getElementById('drawer-mastery-text').textContent = `${m.pct}% (materi ${m.sub.done}/${m.sub.total}, latihan ${m.quiz.correct}/${m.quiz.total})`;
+      document.getElementById('drawer-mastery-bar').style.width = `${m.pct}%`;
+      document.getElementById('drawer-practice-label').textContent = `Latihan topik ini (${m.quiz.correct}/${m.quiz.total} benar)`;
+      document.getElementById('drawer-sub-progress').textContent = `${m.sub.done}/${m.sub.total}`;
+      document.getElementById('drawer-checklist').innerHTML = topic.subtopics.map((item, sIdx) => {
+        const key = `${topic.id}:${sIdx}`;
+        const checked = !!state.checklist[key];
+        return `
+          <label class="flex items-start gap-2.5 px-3 py-2.5 cursor-pointer hover:bg-[#F4F2EE]">
+            <input type="checkbox" data-sub-key="${key}" ${checked ? 'checked' : ''} class="sub-checkbox mt-0.5 accent-[#1C1917]" />
+            <span class="text-xs sm:text-sm ${checked ? 'line-through text-[#9C968E]' : 'text-[#1C1917]'} leading-snug">${escapeHtml(item)}</span>
+          </label>
+        `;
+      }).join('');
+
+      document.getElementById('drawer-tips').innerHTML = topic.tips.map(tip => `<li>${formatRichText(tip)}</li>`).join('');
+      document.getElementById('drawer-code').innerHTML = highlightPython(topic.code);
+      document.getElementById('btn-copy-code').dataset.rawCode = topic.code;
+
+      const resList = TOPIC_RESOURCES[topic.id] || [];
+      document.getElementById('drawer-resources').innerHTML = resList.map(r => {
+        if (r.links && r.links.length) {
+          return `
+            <details class="group">
+              <summary class="row-item list-none cursor-pointer flex items-baseline justify-between gap-3 px-3 py-2.5 select-none">
+                <span class="text-xs sm:text-sm text-[#1C1917] font-medium truncate">${escapeHtml(r.title)}</span>
+                <span class="text-[11px] font-mono text-[#6B655E] shrink-0">${escapeHtml(r.type)} <span class="inline-block transition-transform group-open:rotate-90">&rsaquo;</span></span>
+              </summary>
+              <div class="bg-[#FAF9F6] border-t hairline divide-y hairline">
+                ${r.links.map(sub => `
+                  <a href="${sub.url}" target="_blank" rel="noopener noreferrer" class="row-item flex items-baseline justify-between gap-3 pl-6 pr-3 py-2 text-xs text-[#1C1917]">
+                    <span class="truncate">${escapeHtml(sub.label)}</span>
+                    <span class="font-mono text-[#6B655E] shrink-0">&nearr;</span>
+                  </a>
+                `).join('')}
+              </div>
+            </details>
+          `;
+        }
+        return `
+          <a href="${r.url}" target="_blank" rel="noopener noreferrer" class="row-item flex items-baseline justify-between gap-3 px-3 py-2.5">
+            <span class="text-xs sm:text-sm text-[#1C1917] truncate">${escapeHtml(r.title)} &nearr;</span>
+            <span class="text-[11px] font-mono text-[#9C968E] shrink-0">${escapeHtml(r.type)}</span>
+          </a>
+        `;
+      }).join('');
+
+      document.getElementById('btn-prev-topic').disabled = idx === 0;
+      document.getElementById('btn-next-topic').disabled = idx === ALL_TOPICS.length - 1;
+
+      document.getElementById('drawer-backdrop').classList.remove('hidden');
+      document.getElementById('topic-drawer').classList.remove('hidden');
+      document.getElementById('drawer-content').scrollTop = 0;
+    }
+
+    function closeDrawer() {
+      state.activeTopicId = null;
+      document.getElementById('drawer-backdrop').classList.add('hidden');
+      document.getElementById('topic-drawer').classList.add('hidden');
+    }
+
+    function switchView(viewName) {
+      state.view = viewName;
+      ['roadmap', 'mindmap', 'quiz', 'resources'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== viewName);
+        const tab = document.getElementById(`tab-${v}`);
+        if (v === viewName) {
+          tab.className = 'view-tab pb-1 border-b-2 border-[#1C1917] font-medium text-[#1C1917]';
+        } else {
+          tab.className = 'view-tab pb-1 border-b-2 border-transparent text-[#6B655E] hover:text-[#1C1917]';
+        }
+      });
+      renderAll();
+    }
+
+    function renderAll() {
+      updateProgressBar();
+      if (state.view === 'roadmap') renderRoadmap();
+      else if (state.view === 'mindmap') renderMindmap();
+      else if (state.view === 'quiz') renderQuiz();
+      else if (state.view === 'resources') renderResources();
+    }
+
+    // Event Listeners
+    document.getElementById('tab-roadmap').addEventListener('click', () => switchView('roadmap'));
+    document.getElementById('tab-mindmap').addEventListener('click', () => switchView('mindmap'));
+    document.getElementById('tab-quiz').addEventListener('click', () => switchView('quiz'));
+    document.getElementById('tab-resources').addEventListener('click', () => switchView('resources'));
+
+    document.getElementById('search-input').addEventListener('input', e => {
+      state.search = e.target.value;
+      renderAll();
+    });
+
+    document.getElementById('btn-clear-filters').addEventListener('click', () => {
+      state.search = '';
+      document.getElementById('search-input').value = '';
+      renderAll();
+    });
+
+    document.getElementById('roadmap-container').addEventListener('click', e => {
+      const card = e.target.closest('[data-topic-id]');
+      if (card) openDrawer(card.getAttribute('data-topic-id'));
+    });
+
+    document.getElementById('mindmap-branches').addEventListener('click', e => {
+      const node = e.target.closest('[data-topic-id]');
+      if (node) openDrawer(node.getAttribute('data-topic-id'));
+    });
+
+    document.getElementById('btn-drawer-close').addEventListener('click', closeDrawer);
+    document.getElementById('drawer-backdrop').addEventListener('click', closeDrawer);
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && state.activeTopicId) closeDrawer();
+    });
+
+
+
+    document.getElementById('drawer-checklist').addEventListener('change', e => {
+      const cb = e.target.closest('.sub-checkbox');
+      if (!cb || !state.activeTopicId) return;
+      state.checklist[cb.getAttribute('data-sub-key')] = cb.checked;
+      saveState();
+      openDrawer(state.activeTopicId);
+      renderAll();
+    });
+
+    document.getElementById('btn-prev-topic').addEventListener('click', () => {
+      const idx = ALL_TOPICS.findIndex(t => t.id === state.activeTopicId);
+      if (idx > 0) openDrawer(ALL_TOPICS[idx - 1].id);
+    });
+
+    document.getElementById('btn-next-topic').addEventListener('click', () => {
+      const idx = ALL_TOPICS.findIndex(t => t.id === state.activeTopicId);
+      if (idx >= 0 && idx < ALL_TOPICS.length - 1) openDrawer(ALL_TOPICS[idx + 1].id);
+    });
+
+    document.getElementById('btn-copy-code').addEventListener('click', () => {
+      const text = document.getElementById('btn-copy-code').dataset.rawCode || '';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('Kode disalin')).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    });
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Kode disalin');
+      } catch (e) {
+        showToast('Gagal menyalin');
+      }
+      document.body.removeChild(ta);
+    }
+
+    document.getElementById('btn-drawer-practice').addEventListener('click', () => {
+      if (!state.activeTopicId) return;
+      state.quizFilter = state.activeTopicId;
+      state.quizOrder = [];
+      state.quizIndex = 0;
+      closeDrawer();
+      switchView('quiz');
+    });
+
+    document.getElementById('quiz-topic-filter').addEventListener('change', e => {
+      state.quizFilter = e.target.value;
+      state.quizOrder = [];
+      state.quizIndex = 0;
+      renderQuiz();
+    });
+
+    document.getElementById('btn-quiz-shuffle').addEventListener('click', () => {
+      const arr = [...getActiveQuizIndices()];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      state.quizOrder = arr;
+      state.quizIndex = 0;
+      renderQuiz();
+      showToast('Urutan soal diacak');
+    });
+
+    document.getElementById('quiz-body').addEventListener('click', e => {
+      const optBtn = e.target.closest('.quiz-opt-btn');
+      if (optBtn) {
+        const origIdx = Number(optBtn.getAttribute('data-orig-idx'));
+        state.quizAnswers[origIdx] = Number(optBtn.getAttribute('data-quiz-opt'));
+        saveState();
+        updateProgressBar();
+        renderQuiz();
+        return;
+      }
+      const total = getActiveQuizIndices().length;
+      if (e.target.closest('#btn-quiz-prev') && state.quizIndex > 0) {
+        state.quizIndex--;
+        renderQuiz();
+      } else if (e.target.closest('#btn-quiz-next') && state.quizIndex < total - 1) {
+        state.quizIndex++;
+        renderQuiz();
+      }
+    });
+
+    document.getElementById('btn-quiz-restart').addEventListener('click', () => {
+      const indices = getActiveQuizIndices();
+      indices.forEach(idx => { delete state.quizAnswers[idx]; });
+      saveState();
+      state.quizIndex = 0;
+      updateProgressBar();
+      renderQuiz();
+      showToast('Latihan diulang');
+    });
+
+    document.getElementById('resource-filters').addEventListener('click', e => {
+      const btn = e.target.closest('.res-cat-btn');
+      if (!btn) return;
+      state.resourceCategory = btn.getAttribute('data-res-cat');
+      document.querySelectorAll('#resource-filters .res-cat-btn').forEach(b => {
+        if (b.getAttribute('data-res-cat') === state.resourceCategory) {
+          b.className = 'res-cat-btn font-medium text-[#1C1917] underline underline-offset-4';
+        } else {
+          b.className = 'res-cat-btn text-[#6B655E] hover:text-[#1C1917]';
+        }
+      });
+      renderResources();
+    });
+
+    document.getElementById('btn-reset-open').addEventListener('click', () => {
+      document.getElementById('reset-modal').classList.remove('hidden');
+    });
+    document.getElementById('btn-reset-cancel').addEventListener('click', () => {
+      document.getElementById('reset-modal').classList.add('hidden');
+    });
+    document.getElementById('btn-reset-confirm').addEventListener('click', () => {
+      state.checklist = {};
+      state.quizAnswers = {};
+      saveState();
+      document.getElementById('reset-modal').classList.add('hidden');
+      if (state.activeTopicId) openDrawer(state.activeTopicId);
+      renderAll();
+      showToast('Progres direset');
+    });
+
+    loadState();
+    renderAll();
+  </script>
+</body>
+</html>

@@ -1,0 +1,96 @@
+/* Global Styles — Warm Paper Editorial Theme matching Roadmap UAS DPP (Python) */
+@import url('https://fonts.googleapis.com/icon?family=Material+Icons');
+@import "tailwindcss";
+
+:root {
+  --bg: #FAF9F6;
+  --surface: #FFFFFF;
+  --surface-muted: #F4F2EE;
+  --border: #E5E2DC;
+  --border-strong: #C9C4BC;
+  --ink: #1C1917;
+  --ink-muted: #6B655E;
+  --ink-faint: #9C968E;
+  --done: #2E5E4E;
+  --done-bg: #EEF4F1;
+  --wip: #8A5A19;
+  --wip-bg: #F8F2E7;
+  --err: #9E2A2B;
+  --err-bg: #FBEEEE;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: var(--bg);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  margin: 0;
+}
+
+code,
+pre,
+.font-mono {
+  font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.code-block {
+  background: #1C1917;
+  color: #EAE7E1;
+  border-radius: 4px;
+  overflow-x: auto;
+}
+
+.kw {
+  color: #E2B887;
+}
+
+.fn {
+  color: #9CC2B4;
+}
+
+.str {
+  color: #B9C99B;
+}
+
+.cm {
+  color: #8A847C;
+  font-style: italic;
+}
+
+.num {
+  color: #D99B78;
+}
+
+.hairline {
+  border-color: var(--border);
+}
+
+.row-item {
+  transition: background-color 0.12s ease;
+}
+
+.row-item:hover {
+  background-color: var(--surface-muted);
+}
+
+mat-icon {
+  vertical-align: middle;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #D6D2CB;
+  border-radius: 3px;
+}

@@ -1,0 +1,219 @@
+<div class="min-h-screen bg-[#FAF9F6] text-[#1C1917]">
+  <!-- Minimal Editorial Header -->
+  <header class="border-b hairline bg-[#FAF9F6]">
+    <div class="max-w-4xl mx-auto px-5 py-6">
+      <div class="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-4">
+        <div>
+          <h1 class="text-xl font-semibold tracking-tight text-[#1C1917]">
+            Roadmap UAS DPP (Python)
+          </h1>
+          <p class="text-xs text-[#6B655E] mt-1 font-mono">
+            6 fase / 20 topik / {{ state.ujiQuestions.length }} soal uji UAS
+          </p>
+        </div>
+
+        <!-- Simple Underline Navigation -->
+        <nav
+          class="flex flex-wrap items-center gap-3.5 sm:gap-5 border-b sm:border-b-0 hairline pb-2 sm:pb-0 text-xs sm:text-sm"
+          aria-label="Navigasi tampilan"
+        >
+          @for (tab of navTabs; track tab.id) {
+            <button
+              type="button"
+              [attr.data-testid]="'tab-' + tab.id"
+              (click)="state.setTab(tab.id)"
+              class="pb-1 border-b-2 transition cursor-pointer"
+              [class.border-[#1C1917]]="state.activeTab() === tab.id"
+              [class.font-medium]="state.activeTab() === tab.id"
+              [class.text-[#1C1917]]="state.activeTab() === tab.id"
+              [class.border-transparent]="state.activeTab() !== tab.id"
+              [class.text-[#6B655E]]="state.activeTab() !== tab.id"
+              [class.hover:text-[#1C1917]]="state.activeTab() !== tab.id"
+            >
+              {{ tab.label }}
+            </button>
+          }
+        </nav>
+      </div>
+
+      <!-- Thin Progress Line + Minimal Controls -->
+      <div
+        class="mt-5 pt-4 border-t hairline flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+      >
+        <div class="flex items-center gap-3 flex-1 max-w-xs">
+          <div class="flex-1 h-1.5 bg-[#E5E2DC] overflow-hidden flex">
+            <div
+              class="h-full bg-[#2E5E4E] transition-all duration-200"
+              [style.width.%]="state.overallProgressPct()"
+            ></div>
+          </div>
+          <span
+            data-testid="overall-progress-label"
+            class="text-xs font-mono text-[#6B655E] whitespace-nowrap"
+          >
+            {{ state.overallProgressPct() }}%
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <input
+            type="text"
+            [value]="state.search()"
+            (input)="onSearchInput($event)"
+            [placeholder]="state.activeTab() === 'uji' ? 'Cari soal uji...' : 'Cari topik...'"
+            aria-label="Cari materi atau soal"
+            class="w-44 sm:w-56 px-2.5 py-1 text-xs bg-white border hairline rounded text-[#1C1917] placeholder-[#9C968E] focus:outline-none focus:border-[#1C1917]"
+          />
+          <button
+            type="button"
+            data-testid="btn-memory-modal"
+            (click)="openMemoryModal()"
+            class="inline-flex items-center gap-1 px-2 py-1 text-xs text-[#6B655E] hover:text-[#1C1917] underline underline-offset-4 cursor-pointer"
+          >
+            <mat-icon class="!text-[14px] !w-3.5 !h-3.5">tune</mat-icon>
+            Memori / Reset
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-4xl mx-auto px-5 py-8">
+    @switch (state.activeTab()) {
+      @case ('roadmap') {
+        <app-roadmap-view />
+      }
+      @case ('mindmap') {
+        <app-mindmap-view />
+      }
+      @case ('latihan') {
+        <app-latihan-view />
+      }
+      @case ('uji') {
+        <app-uji-view />
+      }
+      @case ('resources') {
+        <app-resources-view />
+      }
+    }
+  </main>
+
+  <!-- Topic Detail Drawer -->
+  <app-topic-drawer />
+
+  <!-- Memory Backup / Import & Safe Reset Modal -->
+  @if (showMemoryModal()) {
+    <div
+      class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1C1917]/30"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Kelola Memori dan Reset Progres"
+    >
+      <div class="bg-white border hairline rounded max-w-md w-full p-5 space-y-4">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <h3 class="text-sm font-semibold text-[#1C1917]">Memori Progres &amp; Reset</h3>
+            <p class="text-xs text-[#6B655E] mt-1 leading-relaxed">
+              Progres Roadmap &amp; Latihan Anda tersimpan otomatis di
+              <code class="font-mono text-[11px] bg-[#F4F2EE] px-1 rounded">dpp_uas_roadmap_state_v1</code>,
+              terpisah dari progres Uji.
+            </p>
+          </div>
+          <button
+            type="button"
+            (click)="closeMemoryModal()"
+            class="text-[#6B655E] hover:text-[#1C1917] cursor-pointer"
+            aria-label="Tutup dialog"
+          >
+            <mat-icon class="!text-[18px] !w-5 !h-5">close</mat-icon>
+          </button>
+        </div>
+
+        <!-- Export / Import JSON -->
+        <div class="border-t hairline pt-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-mono uppercase tracking-wider text-[#6B655E]">
+              Backup / Pulihkan Memori (JSON)
+            </span>
+            <button
+              type="button"
+              (click)="copyBackupJson()"
+              class="inline-flex items-center gap-1 text-xs font-mono text-[#1C1917] underline underline-offset-4 hover:text-[#2E5E4E] cursor-pointer"
+            >
+              <mat-icon class="!text-[14px] !w-3.5 !h-3.5">content_copy</mat-icon>
+              Salin JSON
+            </button>
+          </div>
+
+          <textarea
+            rows="3"
+            [value]="importText()"
+            (input)="onImportTextInput($event)"
+            placeholder="Tempel JSON dari dpp_uas_roadmap_state_v1 atau backup gabungan untuk memulihkan progres..."
+            class="w-full p-2.5 text-[11px] font-mono bg-[#FAF9F6] border hairline rounded text-[#1C1917] placeholder-[#9C968E] focus:outline-none focus:border-[#1C1917]"
+          ></textarea>
+
+          <div class="flex items-center justify-between gap-2">
+            @if (importFeedback(); as fb) {
+              <span
+                class="text-[11px] font-mono"
+                [class.text-[#2E5E4E]]="fb.ok"
+                [class.text-[#9B2C2C]]="!fb.ok"
+              >
+                {{ fb.message }}
+              </span>
+            } @else {
+              <span></span>
+            }
+            <button
+              type="button"
+              [disabled]="!importText().trim()"
+              (click)="submitImport()"
+              class="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-mono rounded bg-[#1C1917] text-[#FAF9F6] hover:bg-[#332E2A] disabled:opacity-35 cursor-pointer disabled:cursor-default"
+            >
+              <mat-icon class="!text-[14px] !w-3.5 !h-3.5">upload</mat-icon>
+              Pulihkan
+            </button>
+          </div>
+        </div>
+
+        <!-- Separate Safe Reset Controls -->
+        <div class="border-t hairline pt-3 space-y-2">
+          <span class="text-[11px] font-mono uppercase tracking-wider text-[#6B655E] block">
+            Reset Terpisah
+          </span>
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <button
+              type="button"
+              (click)="confirmResetUji()"
+              class="inline-flex items-center gap-1 px-3 py-1.5 border hairline rounded text-[#1C1917] hover:border-[#1C1917] cursor-pointer"
+            >
+              <mat-icon class="!text-[14px] !w-3.5 !h-3.5">restart_alt</mat-icon>
+              Reset Uji Saja
+            </button>
+            <button
+              type="button"
+              (click)="confirmResetRoadmap()"
+              class="inline-flex items-center gap-1 px-3 py-1.5 border border-[#9B2C2C]/40 rounded text-[#9B2C2C] hover:bg-[#FDF2F2] cursor-pointer"
+            >
+              <mat-icon class="!text-[14px] !w-3.5 !h-3.5">delete_outline</mat-icon>
+              Reset Roadmap &amp; Latihan
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Minimal Toast -->
+  @if (state.toastMessage(); as msg) {
+    <div
+      class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-3.5 py-2 rounded bg-[#1C1917] text-[#FAF9F6] text-xs font-mono"
+      role="status"
+      aria-live="polite"
+    >
+      {{ msg }}
+    </div>
+  }
+</div>
