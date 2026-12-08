@@ -261,6 +261,18 @@ import { UjiDiagram } from './uji-diagram';
                 </button>
               }
             </div>
+            @if (ev.answered) {
+              <div class="mt-3 flex items-center gap-3">
+                <button
+                  type="button"
+                  (click)="state.clearUjiQuestionAnswer(q.id)"
+                  class="inline-flex items-center gap-1 text-xs font-mono text-[#6B655E] hover:text-[#1C1917] underline underline-offset-4 cursor-pointer"
+                >
+                  <mat-icon class="!text-[14px] !w-3.5 !h-3.5">replay</mat-icon>
+                  Coba lagi soal ini
+                </button>
+              </div>
+            }
           }
 
           <!-- 2. MULTI SELECT -->
@@ -393,7 +405,7 @@ import { UjiDiagram } from './uji-diagram';
                     class="inline-flex items-center gap-1 text-xs font-mono text-[#6B655E] hover:text-[#1C1917] underline underline-offset-4 cursor-pointer"
                   >
                     <mat-icon class="!text-[14px] !w-3.5 !h-3.5">replay</mat-icon>
-                    Coba lagi
+                    Coba lagi soal ini
                   </button>
                 }
               </div>
@@ -459,6 +471,17 @@ import { UjiDiagram } from './uji-diagram';
                       Perlu Ulang
                     </button>
                   </div>
+                }
+
+                @if (rec?.revealed || rec?.selfGrade || !!rec?.essayText) {
+                  <button
+                    type="button"
+                    (click)="state.clearUjiQuestionAnswer(q.id)"
+                    class="inline-flex items-center gap-1 text-xs font-mono text-[#6B655E] hover:text-[#1C1917] underline underline-offset-4 cursor-pointer"
+                  >
+                    <mat-icon class="!text-[14px] !w-3.5 !h-3.5">replay</mat-icon>
+                    Coba lagi soal ini
+                  </button>
                 }
               </div>
 

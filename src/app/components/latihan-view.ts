@@ -90,6 +90,16 @@ import { formatRichText } from '../utils/study-logic';
           </div>
 
           @if (item.answered) {
+            <div class="mt-3 flex items-center gap-3">
+              <button
+                type="button"
+                (click)="state.clearQuizQuestionAnswer(item.origIdx)"
+                class="inline-flex items-center gap-1 text-xs font-mono text-[#6B655E] hover:text-[#1C1917] underline underline-offset-4 cursor-pointer"
+              >
+                <mat-icon class="!text-[14px] !w-3.5 !h-3.5">replay</mat-icon>
+                Coba lagi soal ini
+              </button>
+            </div>
             <div class="mt-4 border-l-2 border-[#1C1917] pl-4 py-1 text-xs sm:text-sm text-[#1C1917] leading-relaxed">
               <span class="font-mono text-xs uppercase text-[#6B655E] block mb-0.5">
                 {{ item.chosen === item.q.answer ? 'Benar' : 'Kurang tepat' }}

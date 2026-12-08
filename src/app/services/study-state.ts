@@ -242,6 +242,15 @@ export class StudyState {
     this.persistRoadmapState();
   }
 
+  clearQuizQuestionAnswer(origIdx: number): void {
+    this.savedState.update((prev) => {
+      const nextAnswers = { ...prev.quizAnswers };
+      delete nextAnswers[origIdx];
+      return { ...prev, quizAnswers: nextAnswers };
+    });
+    this.persistRoadmapState();
+  }
+
   shuffleQuiz(): void {
     const arr = [...this.activeQuizIndices()];
     for (let i = arr.length - 1; i > 0; i--) {
