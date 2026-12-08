@@ -214,7 +214,7 @@ import { UjiDiagram } from './uji-diagram';
                 <div class="divide-y hairline bg-[#FAF9F6] text-xs font-mono">
                   @for (row of q.referenceTable; track row.label) {
                     <div class="px-3 py-1.5 flex items-baseline gap-3">
-                      <span class="font-semibold text-[#1C1917] w-8 shrink-0">{{ row.label }}</span>
+                      <span class="font-semibold text-[#1C1917] min-w-8 shrink-0">{{ row.label }}</span>
                       <span class="text-[#1C1917] break-all">{{ row.value }}</span>
                     </div>
                   }
@@ -253,7 +253,11 @@ import { UjiDiagram } from './uji-diagram';
                   [class.bg-[#FAF9F6]]="ev.answered && $index !== q.answer && $index !== rec?.single"
                   [class.text-[#9C968E]]="ev.answered && $index !== q.answer && $index !== rec?.single"
                 >
-                  <span class="leading-relaxed">{{ opt }}</span>
+                  <span
+                    class="leading-relaxed whitespace-pre-wrap"
+                    [class.font-mono]="opt.includes('\n')"
+                    [class.text-xs]="opt.includes('\n')"
+                  >{{ opt }}</span>
                 </button>
               }
             </div>
@@ -291,7 +295,11 @@ import { UjiDiagram } from './uji-diagram';
                   <span class="font-mono text-xs mt-0.5 shrink-0">
                     {{ isSel ? '[x]' : '[ ]' }}
                   </span>
-                  <span class="leading-relaxed">{{ opt }}</span>
+                  <span
+                    class="leading-relaxed whitespace-pre-wrap"
+                    [class.font-mono]="opt.includes('\n')"
+                    [class.text-xs]="opt.includes('\n')"
+                  >{{ opt }}</span>
                 </button>
               }
             </div>

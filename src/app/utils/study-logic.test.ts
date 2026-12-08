@@ -80,6 +80,18 @@ test('Uji bank contains all 7 papers and exactly 121 valid questions', () => {
       assert.ok(Array.isArray(q.blanks) && q.blanks.length >= 1, `Missing blanks on ${q.id}`);
       for (const b of q.blanks) {
         assert.ok(b.answers.length >= 1, `Empty answers for blank ${b.id} on ${q.id}`);
+        if (b.placeholder) {
+          const p = b.placeholder.trim().toLowerCase();
+          assert.notEqual(
+            p,
+            b.displayAnswer.trim().toLowerCase(),
+            `Spoiler placeholder on ${q.id} [${b.id}]`
+          );
+          assert.ok(
+            !b.answers.some((a) => a.trim().toLowerCase() === p),
+            `Spoiler placeholder matches answer on ${q.id} [${b.id}]`
+          );
+        }
       }
     } else if (q.type === 'essay') {
       assert.ok(
